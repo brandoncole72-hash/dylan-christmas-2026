@@ -245,17 +245,17 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
 
 <main class="playbook" id="playbook">
   <div class="pb-top">
-    <p class="eyebrow" style="color:var(--gold2)">Your advanced AI playbook for FetchBid, college, markets & life</p>
-    <h2>Power-user workflows for FetchBid, college, markets & life</h2>
+    <p class="eyebrow" style="color:var(--gold2)">Your advanced AI playbook for FetchBid, college, markets &amp; life</p>
+    <h2>Power-user workflows for FetchBid, college, markets &amp; life</h2>
     <p>Dylan, this is a power-user playbook for moving faster on FetchBid with your mom, in college, in the market, and on the lanes before South Point Nationals. It's built around six platforms (Grok, Grok Bots, Claude, Claude Code, ChatGPT, and Codex), with FetchBid as the flagship builder stack and dedicated workflows for two-handed bowling, stock investing, college, and sandbox gaming. Every workflow and key phrase has a "Use when:" line, so you can grab the right one in seconds. Use the Copy buttons, and fill in the [BRACKETED PLACEHOLDERS] before you run one.</p>
     <div class="from">Love, Dad</div>
     <ul class="toc">
       <li><a href="#picker">Your power-user stack</a></li>
       <li><a href="#guides">Platform guides</a></li>
       <li><a href="#library">Prompt library</a></li>
-      <li><a href="#phrases">Key phrases & power patterns</a></li>
-      <li><a href="#setups">Output & efficiency setups</a></li>
-      <li><a href="#hidden">Hidden commands & shortcuts</a></li>
+      <li><a href="#phrases">Key phrases &amp; power patterns</a></li>
+      <li><a href="#setups">Output &amp; efficiency setups</a></li>
+      <li><a href="#hidden">Hidden commands &amp; shortcuts</a></li>
       <li><a href="#whoa">Instant "Whoa" prompts</a></li>
       <li><a href="#dialin">Dial It In Even Further</a></li>
     </ul>
@@ -291,7 +291,7 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
 
   <section class="block" id="phrases">
     <p class="eyebrow">Grab in two seconds</p>
-    <h2 class="sec">High-Leverage Key Phrases & Power Patterns</h2>
+    <h2 class="sec">High-Leverage Key Phrases &amp; Power Patterns</h2>
     <hr class="rule">
     <p>Ready-to-paste language that cuts friction, enforces consistency, and raises first-pass quality, grouped by purpose.</p>
     <div class="chips" id="phraseChips" role="group" aria-label="Filter key phrases by purpose"></div>
@@ -300,7 +300,7 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
 
   <section class="block" id="setups">
     <p class="eyebrow">System-level leverage</p>
-    <h2 class="sec">High-Leverage Output & Efficiency Setups</h2>
+    <h2 class="sec">High-Leverage Output &amp; Efficiency Setups</h2>
     <hr class="rule">
     <p>System-level setups that raise first-pass quality and cut back-and-forth across all six platforms.</p>
     <ol id="setupItems"></ol>
@@ -308,10 +308,10 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
 
   <section class="block" id="hidden">
     <p class="eyebrow">Under the radar</p>
-    <h2 class="sec">Hidden Commands & Power Shortcuts</h2>
+    <h2 class="sec">Hidden Commands &amp; Power Shortcuts</h2>
     <hr class="rule">
     <p>Under-the-radar commands and shortcuts across all six platforms. Each one saves a step, a turn, or a context switch. Menus and names change over time, so if one doesn't respond, type / or check the platform's shortcut list.</p>
-    <div class="tablewrap"><table class="hidden-table"><thead><tr><th>Platform</th><th>Command or shortcut</th><th>What it does & when</th></tr></thead><tbody id="hiddenRows"></tbody></table></div>
+    <div class="tablewrap"><table class="hidden-table"><thead><tr><th>Platform</th><th>Command or shortcut</th><th>What it does &amp; when</th></tr></thead><tbody id="hiddenRows"></tbody></table></div>
   </section>
 
   <section class="block" id="whoa">
@@ -341,7 +341,7 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
   <div class="egg-panel">
     <button class="egg-close" id="eggClose" type="button" aria-label="Close the simulator">Close ✕</button>
     <h2 id="eggTitle">South Point 300</h2>
-    <p class="egg-sub">Nationals Lane Reaction Simulator & Mini-Arcade · You found Dad's Easter egg.</p>
+    <p class="egg-sub">Nationals Lane Reaction Simulator &amp; Mini-Arcade · You found Dad's Easter egg.</p>
     <div class="egg-grid">
       <div class="egg-left">
         <canvas id="eggLane" width="330" height="640" aria-label="Top-down bowling lane"></canvas>
@@ -360,7 +360,7 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
             <label for="eggPattern">Lane pattern</label>
             <select id="eggPattern">
               <option value="team">South Point - Team Event (2024 Nationals)</option>
-              <option value="ds">South Point - Doubles & Singles (2024 Nationals)</option>
+              <option value="ds">South Point - Doubles &amp; Singles (2024 Nationals)</option>
               <option value="house">LaneGlo South / North — League House Shot</option>
             </select>
           </div>
@@ -438,7 +438,7 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
   var PLATFORMS = DATA.GUIDES.map(function(g){ return g.platform; });
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function esc(s){ return String(s).replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">"); }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
   /* ----- sky: layered snowfall + twinkling gold lights ----- */
   var canvas = document.getElementById("sky"), ctx = canvas.getContext("2d");
