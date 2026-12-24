@@ -140,9 +140,14 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
 .ps-clue{font-family:var(--body);font-style:italic;font-size:13.5px;line-height:1.5;color:rgba(247,241,227,.7);margin:18px auto 0;max-width:420px;opacity:0}
 .reveal .ps-clue{animation:fadeUp 1s ease 8s forwards}
 .skip .ps-clue{animation:none!important;opacity:1!important}
-.egg-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.egg-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
 .egg-modal{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(3,10,7,.78);backdrop-filter:blur(3px)}
 .egg-modal[hidden]{display:none}
+.egg-modal:not([hidden]){animation:eggFade .55s ease-out both}
+.egg-modal:not([hidden]) .egg-panel{animation:eggRise .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes eggFade{from{opacity:0}to{opacity:1}}
+@keyframes eggRise{from{opacity:0;transform:translateY(26px) scale(.965)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.egg-modal:not([hidden]),.egg-modal:not([hidden]) .egg-panel{animation:none}}
 .egg-panel{position:relative;width:min(440px,100%);max-height:calc(100svh - 24px);overflow:auto;background:linear-gradient(165deg,#0e3326,#06140f);color:var(--cream);
   border:1px solid rgba(230,205,134,.7);border-radius:18px;padding:16px 16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .egg-panel h2{font-family:var(--serif);font-size:24px;margin:0 0 2px;color:var(--gold2);line-height:1.15}
@@ -172,8 +177,31 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
 
 /* ---------- South Point 300 simulator upgrades ---------- */
 .egg-panel{width:min(760px,100%);padding:14px 14px 16px}
+
+/* catalog / compare additions */
+.egg-controls input[type=search],.egg-controls input[type=number],.egg-controls input[type=text]{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(230,205,134,.5);background:#0a2419;color:var(--cream);font-family:var(--sans);font-size:12.5px;padding:7px 8px;margin-bottom:6px}
+.egg-ballinfo{font-family:var(--sans);font-size:11.5px;line-height:1.45;color:rgba(247,241,227,.88);background:rgba(255,255,255,.04);border:1px solid rgba(230,205,134,.25);border-radius:10px;padding:6px 9px;margin-top:6px}
+.egg-ballinfo b{color:var(--gold2)}
+.egg-custom{margin-top:6px}
+.egg-custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.egg-custom-grid label{font-family:var(--sans);font-size:11.5px;color:rgba(247,241,227,.8)}
+.egg-custom-grid input,.egg-custom-grid select{margin:2px 0 0;width:100%;box-sizing:border-box}
+.egg-custom-grid select{border-radius:10px;border:1px solid rgba(230,205,134,.5);background:#0a2419;color:var(--cream);font-family:var(--sans);font-size:12px;padding:6px}
+.egg-srcnote{font-family:var(--sans);font-size:10.5px;line-height:1.4;color:rgba(247,241,227,.55);margin:0}
+.egg-comparebox{border:1px solid rgba(90,210,230,.45);border-radius:12px;padding:8px 10px;background:rgba(40,160,190,.06)}
+.egg-controls-b{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.egg-legend{font-family:var(--sans);font-size:12px;color:var(--cream)}
+.egg-swatch{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.egg-swatch-a{background:#f1dc9c}.egg-swatch-b{background:#5ad2e6}
+.egg-cmp{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+.egg-cmp th,.egg-cmp td{padding:3px 5px;border-bottom:1px solid rgba(230,205,134,.18);text-align:left}
+.egg-cmp th{color:rgba(247,241,227,.65);font-weight:500}
+.egg-cmp td.a{color:#f1dc9c}.egg-cmp td.b{color:#5ad2e6}
+table.egg-cmp{background:transparent;font-size:11.5px}table.egg-cmp td,table.egg-cmp th{background:transparent;padding:3px 5px;border-top:0}table.egg-cmp tr:nth-child(odd) td,table.egg-cmp tr:nth-child(odd) th{background:rgba(255,255,255,.035)}table.egg-cmp td{color:var(--cream)}table.egg-cmp td.a{color:#f1dc9c}table.egg-cmp td.b{color:#5ad2e6}
+@media (min-width:681px){.egg-panel{width:min(860px,100%)}}
 .egg-grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:14px;align-items:start}
 .egg-left{display:flex;flex-direction:column;gap:8px}
+@media (min-width:681px){.egg-left{position:sticky;top:0}}
 #eggLane{max-width:330px;width:100%}
 .egg-right{display:flex;flex-direction:column;gap:8px;min-width:0}
 .egg-controls{grid-template-columns:1fr 1fr;gap:8px 12px;margin:0}
@@ -396,42 +424,76 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
               <option value="house">LaneGlo South / North — League House Shot</option>
             </select>
           </div>
-          <div>
-            <label for="eggCover">Ball type</label>
-            <select id="eggCover">
-              <option value="urethane">Urethane</option>
-              <option value="asym">Strong Asym Solid</option>
-              <option value="sym" selected>Benchmark Sym Solid</option>
-              <option value="pearl">Clean Pearl</option>
-            </select>
+          <div class="full egg-ballbox" id="eggBallBox">
+            <label for="eggBallSearch">Your bowling ball: search by name or brand</label>
+            <input type="search" id="eggBallSearch" class="egg-search" placeholder="e.g. Phaze, Jackal, Idol, pearl, Motiv..." autocomplete="off">
+            <select id="eggBall" aria-label="Your bowling ball"></select>
+            <div class="egg-ballinfo" id="eggBallInfo"></div>
+            <div class="egg-custom" id="eggCustom" hidden>
+              <div class="egg-custom-grid">
+                <label>RG <input type="number" id="eggCRg" min="2.40" max="2.80" step="0.01" value="2.48"></label>
+                <label>Differential <input type="number" id="eggCDiff" min="0" max="0.070" step="0.001" value="0.050"></label>
+                <label>Int. diff (mass bias) <input type="number" id="eggCId" min="0" max="0.030" step="0.001" value="0"></label>
+                <label>Coverstock <select id="eggCCover"><option value="solid">Solid reactive</option><option value="hybrid">Hybrid reactive</option><option value="pearl">Pearl reactive</option><option value="urethane">Urethane</option><option value="plastic">Plastic / polyester</option></select></label>
+                <label>Core <select id="eggCCore"><option value="symmetric">Symmetric</option><option value="asymmetric">Asymmetric</option></select></label>
+                <label>Factory finish <input type="text" id="eggCFin" value="2000 grit" maxlength="40"></label>
+              </div>
+            </div>
           </div>
           <div>
             <label for="eggSurface">Surface grit</label>
             <select id="eggSurface">
-              <option value="500">500 Grit</option>
-              <option value="1000">1000 Grit</option>
-              <option value="2000" selected>2000 Grit</option>
-              <option value="3000">3000 Grit</option>
-              <option value="4000">4000 Grit</option>
-              <option value="polish">Polished / Compound</option>
+              <option value="factory" selected>Factory finish</option>
+              <option value="500">500 grit</option>
+              <option value="1000">1000 grit</option>
+              <option value="1500">1500 grit</option>
+              <option value="2000">2000 grit</option>
+              <option value="2000a">2000 Abralon</option>
+              <option value="3000">3000 grit</option>
+              <option value="4000">4000 grit</option>
+              <option value="polish">Polished</option>
+            </select>
+          </div>
+          <div>
+            <label for="eggLaySys">Drilling layout system</label>
+            <select id="eggLaySys">
+              <option value="2ls" selected>2LS (two-handed, no thumb)</option>
+              <option value="dual">Dual angle (pin-to-PAP layout)</option>
             </select>
           </div>
           <div class="full">
-            <label for="eggLayout">Two-handed drilling layout (2LS)</label>
-            <select id="eggLayout">
-              <option value="control">Control / Short-Pin (2LS Control)</option>
-              <option value="benchmark" selected>Benchmark / All-Purpose (2LS Benchmark)</option>
-              <option value="strong">Strong / Early-Revving (2LS Strong)</option>
-              <option value="angular">Skid-Flip / Angular (2LS Angular)</option>
+            <label for="eggLayPreset">Layout preset</label>
+            <select id="eggLayPreset">
+              <option value="early">Early-rolling / control</option>
+              <option value="benchmark" selected>Benchmark</option>
+              <option value="skidflip">Skid-flip / angular</option>
+              <option value="custom">Custom numbers</option>
             </select>
           </div>
           <div>
-            <label for="eggSpeed">Ball speed: <b id="eggSpeedOut">17.0</b> mph</label>
-            <input type="range" id="eggSpeed" min="15" max="19" step="0.5" value="17">
+            <label for="eggPin">Pin-to-PAP: <b id="eggPinOut">4.5</b> in</label>
+            <input type="range" id="eggPin" min="1" max="6.75" step="0.25" value="4.5">
+          </div>
+          <div class="egg-2ls" id="eggBufWrap">
+            <label for="eggBuf">Pin buffer (2LS): <b id="eggBufOut">3.5</b> in</label>
+            <input type="range" id="eggBuf" min="1" max="6.5" step="0.25" value="3.5">
+          </div>
+          <div class="egg-dual" id="eggDrillWrap" hidden>
+            <label for="eggDrill">Drilling angle: <b id="eggDrillOut">45</b>&deg;</label>
+            <input type="range" id="eggDrill" min="10" max="90" step="5" value="45">
+          </div>
+          <div class="egg-dual" id="eggValWrap" hidden>
+            <label for="eggVal">VAL angle: <b id="eggValOut">35</b>&deg;</label>
+            <input type="range" id="eggVal" min="0" max="90" step="5" value="35">
+          </div>
+          <p class="full egg-srcnote" id="eggSrcNote"></p>
+          <div>
+            <label for="eggSpeed">Ball speed at release: <b id="eggSpeedOut">17.0</b> mph</label>
+            <input type="range" id="eggSpeed" min="13" max="22" step="0.5" value="17">
           </div>
           <div>
             <label for="eggRpm">Rev rate: <b id="eggRpmOut">450</b> RPM</label>
-            <input type="range" id="eggRpm" min="350" max="550" step="10" value="450">
+            <input type="range" id="eggRpm" min="250" max="650" step="10" value="450">
           </div>
           <div>
             <label for="eggAxis">Axis rotation</label>
@@ -445,12 +507,93 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
             <label class="egg-toggle" for="eggOil"><input type="checkbox" id="eggOil" checked> Show oil-pattern overlay</label>
           </div>
           <div>
-            <label for="eggBoard">Starting board: <b id="eggBoardOut">20</b></label>
+            <label for="eggBoard">Starting board (stance): <b id="eggBoardOut">20</b></label>
             <input type="range" id="eggBoard" min="8" max="35" step="1" value="20">
           </div>
           <div>
-            <label for="eggTarget">Target at the arrows: <b id="eggTargetOut">15</b></label>
+            <label for="eggTarget">Target board at the arrows: <b id="eggTargetOut">15</b></label>
             <input type="range" id="eggTarget" min="3" max="30" step="1" value="15">
+          </div>
+          <div class="full">
+            <label class="egg-toggle" for="eggBpUse"><input type="checkbox" id="eggBpUse"> Set my own breakpoint (otherwise the model finds it)</label>
+          </div>
+          <div class="egg-bp" id="eggBpBoardWrap" hidden>
+            <label for="eggBpBoard">Breakpoint board: <b id="eggBpBoardOut">8</b></label>
+            <input type="range" id="eggBpBoard" min="1" max="25" step="0.5" value="8">
+          </div>
+          <div class="egg-bp" id="eggBpDistWrap" hidden>
+            <label for="eggBpDist">Breakpoint distance: <b id="eggBpDistOut">38</b> ft</label>
+            <input type="range" id="eggBpDist" min="24" max="52" step="1" value="38">
+          </div>
+          <div class="full">
+            <label class="egg-toggle" for="eggCompare"><input type="checkbox" id="eggCompare"> Compare mode: draw a second ball/layout on the same lane</label>
+          </div>
+          <div class="full egg-comparebox" id="eggCompareBox" hidden>
+            <div class="egg-controls egg-controls-b">
+              <div class="full egg-legend"><span class="egg-swatch egg-swatch-a"></span> A: your setup (gold) &nbsp; <span class="egg-swatch egg-swatch-b"></span> B: comparison (cyan)</div>
+          <div class="full egg-ballbox" id="eggBallBoxB">
+            <label for="eggBallSearchB">Comparison ball: search by name or brand</label>
+            <input type="search" id="eggBallSearchB" class="egg-search" placeholder="e.g. Phaze, Jackal, Idol, pearl, Motiv..." autocomplete="off">
+            <select id="eggBallB" aria-label="Comparison ball"></select>
+            <div class="egg-ballinfo" id="eggBallInfoB"></div>
+            <div class="egg-custom" id="eggCustomB" hidden>
+              <div class="egg-custom-grid">
+                <label>RG <input type="number" id="eggCRgB" min="2.40" max="2.80" step="0.01" value="2.48"></label>
+                <label>Differential <input type="number" id="eggCDiffB" min="0" max="0.070" step="0.001" value="0.050"></label>
+                <label>Int. diff (mass bias) <input type="number" id="eggCIdB" min="0" max="0.030" step="0.001" value="0"></label>
+                <label>Coverstock <select id="eggCCoverB"><option value="solid">Solid reactive</option><option value="hybrid">Hybrid reactive</option><option value="pearl">Pearl reactive</option><option value="urethane">Urethane</option><option value="plastic">Plastic / polyester</option></select></label>
+                <label>Core <select id="eggCCoreB"><option value="symmetric">Symmetric</option><option value="asymmetric">Asymmetric</option></select></label>
+                <label>Factory finish <input type="text" id="eggCFinB" value="2000 grit" maxlength="40"></label>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label for="eggSurfaceB">Surface B</label>
+            <select id="eggSurfaceB">
+              <option value="factory" selected>Factory finish</option>
+              <option value="500">500 grit</option>
+              <option value="1000">1000 grit</option>
+              <option value="1500">1500 grit</option>
+              <option value="2000">2000 grit</option>
+              <option value="2000a">2000 Abralon</option>
+              <option value="3000">3000 grit</option>
+              <option value="4000">4000 grit</option>
+              <option value="polish">Polished</option>
+            </select>
+          </div>
+          <div>
+            <label for="eggLaySysB">Layout system B</label>
+            <select id="eggLaySysB">
+              <option value="2ls" selected>2LS (two-handed, no thumb)</option>
+              <option value="dual">Dual angle (pin-to-PAP layout)</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="eggLayPresetB">Layout preset B</label>
+            <select id="eggLayPresetB">
+              <option value="early">Early-rolling / control</option>
+              <option value="benchmark" selected>Benchmark</option>
+              <option value="skidflip">Skid-flip / angular</option>
+              <option value="custom">Custom numbers</option>
+            </select>
+          </div>
+          <div>
+            <label for="eggPinB">Pin-to-PAP: <b id="eggPinOutB">4.5</b> in</label>
+            <input type="range" id="eggPinB" min="1" max="6.75" step="0.25" value="4.5">
+          </div>
+          <div class="egg-2ls" id="eggBufWrapB">
+            <label for="eggBufB">Pin buffer (2LS): <b id="eggBufOutB">3.5</b> in</label>
+            <input type="range" id="eggBufB" min="1" max="6.5" step="0.25" value="3.5">
+          </div>
+          <div class="egg-dual" id="eggDrillWrapB" hidden>
+            <label for="eggDrillB">Drilling angle: <b id="eggDrillOutB">45</b>&deg;</label>
+            <input type="range" id="eggDrillB" min="10" max="90" step="5" value="45">
+          </div>
+          <div class="egg-dual" id="eggValWrapB" hidden>
+            <label for="eggValB">VAL angle: <b id="eggValOutB">35</b>&deg;</label>
+            <input type="range" id="eggValB" min="0" max="90" step="5" value="35">
+          </div>
+            </div>
           </div>
         </div>
         <div class="egg-specs" id="eggSpecs"></div>
@@ -793,26 +936,96 @@ function spOil(P, x, b){
   return along * across * (P.volume / 28.0);
 }
 
+
+/* ===== Ball catalog (published specs, 15 lb unless noted) ===== */
+var SP_BALLS = [{"b":"900 Global","n":"Cove","rg":2.49,"d":0.044,"id":null,"ct":"hybrid","cov":"RB 85 Hybrid Reactive","core":"Magna A.I. Core","ck":"symmetric","fin":"4000-Grit Abralon","slug":"900-global-cove"},{"b":"900 Global","n":"Cruise Black Night","rg":2.49,"d":0.054,"id":0.029,"ct":"solid","cov":"S86 Response Solid Reactive","core":"Ellipticon","ck":"asymmetric","fin":"1500-Grit Polished","slug":"900-global-cruise-black-night"},{"b":"900 Global","n":"Cruise Blackberry","rg":2.49,"d":0.054,"id":0.029,"ct":"hybrid","cov":"S86 Response Hybrid Reactive","core":"Ellipticon","ck":"asymmetric","fin":"1500-Grit Polished","slug":"900-global-cruise-blackberry"},{"b":"900 Global","n":"Cruise GPT","rg":2.48,"d":0.056,"id":0.03,"ct":"pearl","cov":"Reserve Blend 90X Pearl","core":"Ellipticon A.I. Core","ck":"asymmetric","fin":"Reacta Gloss","slug":"900-global-cruise-gpt"},{"b":"900 Global","n":"Cruise Sapphire","rg":2.49,"d":0.054,"id":0.029,"ct":"pearl","cov":"S86 Beta Pearl Reactive","core":"Ellipticon","ck":"asymmetric","fin":"1500-Grit Polished","slug":"900-global-cruise-sapphire"},{"b":"900 Global","n":"Dream Shift","rg":2.48,"d":0.054,"id":0.024,"ct":"hybrid","cov":"75M Hybrid Reactive","core":"Identity","ck":"asymmetric","fin":"1500 Grit Polished","slug":"900-global-dream-shift"},{"b":"900 Global","n":"Dream Shift 77","rg":2.48,"d":0.054,"id":0.024,"ct":"pearl","cov":"S77M Pearl Reactive","core":"Identity","ck":"asymmetric","fin":"1500 Grit Polished","slug":"900-global-dream-shift-77"},{"b":"900 Global","n":"Ember","rg":2.49,"d":0.044,"id":null,"ct":"pearl","cov":"RB 82 Pearl Reactive","core":"Magna A.I. Core","ck":"symmetric","fin":"Power Edge","slug":"900-global-ember"},{"b":"900 Global","n":"Extreme Reality","rg":2.49,"d":0.052,"id":0.018,"ct":"pearl","cov":"S84 Response Beta Pearl Reactive","core":"Disturbance","ck":"asymmetric","fin":"2000-grit Abralon","slug":"900-global-extreme-reality"},{"b":"900 Global","n":"Gear 300 Formula","rg":2.48,"d":0.054,"id":0.024,"ct":"pearl","cov":"Reserve Blend 901 Pearl","core":"Identity","ck":"asymmetric","fin":"1500 Grit Polished","slug":"900-global-gear-300-formula"},{"b":"900 Global","n":"Harsh Reality Pearl","rg":2.48,"d":0.054,"id":0.019,"ct":"pearl","cov":"Reserve Blend 902 Pearl Reactive","core":"Disturbance A.I.","ck":"asymmetric","fin":"Reacta Gloss","slug":"900-global-harsh-reality-pearl"},{"b":"900 Global","n":"Honey Badger Black Edition","rg":2.53,"d":0.05,"id":0.013,"ct":"hybrid","cov":"Reserve Blend 70E Hybrid","core":"Grapnel 2.0 A.I. Core","ck":"asymmetric","fin":"Power Edge","slug":"900-global-honey-badger-black-edition"},{"b":"900 Global","n":"Honey Badger Black U78","rg":2.53,"d":0.05,"id":0.013,"ct":"solid","cov":"RB/U Solid","core":"Grapnel 2.0 A.I. Core","ck":"asymmetric","fin":"Power Edge","slug":"900-global-honey-badger-black-u78"},{"b":"900 Global","n":"Honey Badger Darkout","rg":2.53,"d":0.05,"id":0.013,"ct":"pearl","cov":"Reserve Blend 70E Pearl","core":"Grapnel 2.0 A.I. Core","ck":"asymmetric","fin":"Power Edge","slug":"900-global-honey-badger-darkout"},{"b":"900 Global","n":"Honey Badger Extreme 2022","rg":2.53,"d":0.05,"id":0.013,"ct":"pearl","cov":"S74R Pearl Reactive","core":"Grapnel 2.0","ck":"asymmetric","fin":"1500 Grit Polished","slug":"900-global-honey-badger-extreme-2022"},{"b":"900 Global","n":"Honey Badger Extreme 2024","rg":2.53,"d":0.05,"id":0.013,"ct":"pearl","cov":"S77M Pearl Reactive","core":"Grapnel 2.0","ck":"asymmetric","fin":"1500 Grit Polished","slug":"900-global-honey-badger-extreme-2024"},{"b":"900 Global","n":"Honey Badger Extreme Blow","rg":2.54,"d":0.048,"id":0.012,"ct":"pearl","cov":"S74R Pearl Reactive","core":"Grapnel 2.0","ck":"asymmetric","fin":"1500-grit Polished","slug":"900-global-honey-badger-extreme-blow"},{"b":"900 Global","n":"Honey Badger Extreme Tour Edition","rg":2.54,"d":0.048,"id":0.012,"ct":"solid","cov":"S79 Solid Reactive","core":"Grapnel 2.0","ck":"asymmetric","fin":"2000-grit Abralon","slug":"900-global-honey-badger-extreme-tour-edition"},{"b":"900 Global","n":"Honey Badger Renewal","rg":2.53,"d":0.05,"id":0.013,"ct":"pearl","cov":"Reserve Blend 702 Pearl","core":"Grapnel 2.0 A.I. Core","ck":"asymmetric","fin":"1500 Grit Polished","slug":"900-global-honey-badger-renewal"},{"b":"900 Global","n":"Honey Badger Ruddy","rg":2.53,"d":0.05,"id":0.013,"ct":"pearl","cov":"Reserve Blend 701 Pearl","core":"Grapnel 2.0 A.I. Core","ck":"asymmetric","fin":"1500 Grit Polished","slug":"900-global-honey-badger-ruddy"},{"b":"900 Global","n":"Mach Cruise","rg":2.48,"d":0.056,"id":0.03,"ct":"solid","cov":"RB 93 Solid Reactive","core":"Ellipticon A.I. Core","ck":"asymmetric","fin":"Power Edge","slug":"900-global-mach-cruise"},{"b":"900 Global","n":"ONYX POLYESTER","rg":2.69,"d":0.006,"id":null,"ct":"plastic","cov":"Clear Poly","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"900-global-onyx-polyester"},{"b":"900 Global","n":"Perfect Reality","rg":2.48,"d":0.054,"id":0.019,"ct":"hybrid","cov":"S84 Beta Hybrid Reactive","core":"Disturbance A.I. Core","ck":"asymmetric","fin":"Power Edge","slug":"900-global-perfect-reality"},{"b":"900 Global","n":"Portal","rg":2.59,"d":0.05,"id":0.019,"ct":"solid","cov":"RB92 Solid","core":"Conduit AI","ck":"asymmetric","fin":"Polished","slug":"900-global-portal"},{"b":"900 Global","n":"Reality GPT","rg":2.48,"d":0.054,"id":0.019,"ct":"pearl","cov":"Reserve Blend 90X Pearl Reactive","core":"Disturbance A.I. Core","ck":"asymmetric","fin":"1500 Grit Polished","slug":"900-global-reality-gpt"},{"b":"900 Global","n":"Reality X12","rg":2.49,"d":0.052,"id":0.018,"ct":"solid","cov":"S84 Response Solid Reactive","core":"Disturbance","ck":"asymmetric","fin":"3000 Grit Abralon","slug":"900-global-reality-x12"},{"b":"900 Global","n":"Rev MatriX","rg":2.48,"d":0.052,"id":0.017,"ct":"pearl","cov":"S86R Pearl","core":"The Foundation Gold Core","ck":"asymmetric","fin":"Power Edge","slug":"900-global-rev-matrix"},{"b":"900 Global","n":"Tough Reality","rg":2.49,"d":0.052,"id":0.018,"ct":"solid","cov":"S86R Solid Reactive","core":"Disturbance","ck":"asymmetric","fin":"2000-grit Abralon","slug":"900-global-tough-reality"},{"b":"900 Global","n":"VENGEANCE","rg":2.47,"d":0.055,"id":null,"ct":"solid","cov":"91 Solid","core":"Blast AI","ck":"symmetric","fin":"2000 Grit","slug":"900-global-vengeance"},{"b":"900 Global","n":"Vengeance Returns","rg":2.47,"d":0.055,"id":null,"ct":"hybrid","cov":"91 Hybrid","core":"Blast AI","ck":"symmetric","fin":"Polished","slug":"900-global-vengeance-returns"},{"b":"900 Global","n":"VIKING","rg":2.51,"d":0.052,"id":0.016,"ct":"hybrid","cov":"90 Hybrid","core":"Strobe AI","ck":"asymmetric","fin":"Polished","slug":"900-global-viking"},{"b":"900 Global","n":"Viking Conquest","rg":2.51,"d":0.052,"id":0.016,"ct":"solid","cov":"94 Solid","core":"Strobe AI","ck":"asymmetric","fin":"2000 Grit","slug":"900-global-viking-conquest"},{"b":"900 Global","n":"Vintage/vintage Obsidian","rg":2.51,"d":0.048,"id":null,"ct":"urethane","cov":"S26 Solid Urethane","core":"Reflector","ck":"symmetric","fin":"1000-Grit Abralon","slug":"900-global-vintage-vintage-obsidian"},{"b":"900 Global","n":"Wolverine Mutant","rg":2.54,"d":0.053,"id":null,"ct":"pearl","cov":"S74 Pearl Reactive","core":"Lacerate2.0","ck":"symmetric","fin":"1500-grit Polished","slug":"900-global-wolverine-mutant"},{"b":"900 Global","n":"Wolverine Strike","rg":2.54,"d":0.053,"id":null,"ct":"solid","cov":"S70 Solid Reactive","core":"Lacerate2.0","ck":"symmetric","fin":"4000-grit Abralon","slug":"900-global-wolverine-strike"},{"b":"900 Global","n":"Xponent Pearl","rg":2.48,"d":0.042,"id":null,"ct":"pearl","cov":"Reserve Blend 702 Pearl Reactive","core":"Shrapnel 2.0","ck":"symmetric","fin":"Reacta Gloss","slug":"900-global-xponent-pearl"},{"b":"900 Global","n":"Zen Asura","rg":2.49,"d":0.051,"id":null,"ct":"pearl","cov":"S77 Response Pearl","core":"Meditate","ck":"symmetric","fin":"1500-Grit Polished","slug":"900-global-zen-asura"},{"b":"900 Global","n":"Zen GPT","rg":2.47,"d":0.054,"id":null,"ct":"pearl","cov":"Reserve Blend 80X Pearl Reactive","core":"Meditate AI","ck":"symmetric","fin":"1500 Grit Polished","slug":"900-global-zen-gpt"},{"b":"900 Global","n":"Zen Mode","rg":2.49,"d":0.051,"id":null,"ct":"pearl","cov":"S79 Pearl Reactive","core":"Meditate","ck":"symmetric","fin":"1500 Grit Polished","slug":"900-global-zen-mode"},{"b":"900 Global","n":"Zen Mudra","rg":2.49,"d":0.051,"id":null,"ct":"solid","cov":"S77 Response Solid","core":"Meditate","ck":"symmetric","fin":"1500-Grit Polished","slug":"900-global-zen-mudra"},{"b":"Brunswick","n":"Alert","rg":2.478,"d":0.037,"id":null,"ct":"solid","cov":"HK22 - Savvy Hook Solid","core":"Alert","ck":"not listed","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"brunswick-alert"},{"b":"Brunswick","n":"Combat Hybrid","rg":2.502,"d":0.051,"id":0.019,"ct":"hybrid","cov":"Alpha Premier Hybrid","core":"Rampart","ck":"asymmetric","fin":"500, 2000 Siaair Micro Pad","slug":"brunswick-combat-hybrid"},{"b":"Brunswick","n":"Combat Solid","rg":2.502,"d":0.051,"id":0.019,"ct":"solid","cov":"HK22C² - Alpha Premier Solid","core":"Rampart","ck":"asymmetric","fin":"500, 1500 Siaair Micro Pad","slug":"brunswick-combat-solid"},{"b":"Brunswick","n":"Crown 78U","rg":2.549,"d":0.046,"id":null,"ct":"urethane","cov":"Urethane Solid 78D","core":"Tiered Hexagon","ck":"not listed","fin":"500, 1000 Siaair Micro Pad","slug":"brunswick-crown-78u"},{"b":"Brunswick","n":"Crown Victory","rg":2.54,"d":0.045,"id":null,"ct":"hybrid","cov":"HK22 - Savvy Hook Hybrid","core":"Tiered Hexagon","ck":"not listed","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"brunswick-crown-victory"},{"b":"Brunswick","n":"Crown Victory Pearl","rg":2.54,"d":0.045,"id":null,"ct":"pearl","cov":"HK22 - Savvy Hook Pearl","core":"Tiered Hexagon","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"brunswick-crown-victory-pearl"},{"b":"Brunswick","n":"Danger Zone","rg":2.501,"d":0.048,"id":null,"ct":"pearl","cov":"HK22 - PowerKoil 26","core":"Danger Zone","ck":"not listed","fin":"500, 1000, 2000 Siaair / Crown Factory Compound","slug":"brunswick-danger-zone"},{"b":"Brunswick","n":"Danger Zone Purple Ice","rg":2.501,"d":0.048,"id":null,"ct":"pearl","cov":"HK22 - PowerKoil 26","core":"Danger Zone","ck":"not listed","fin":"500 Siaair / Crown Factory Compound / Crown Factory Polish","slug":"brunswick-danger-zone-purple-ice"},{"b":"Brunswick","n":"Danger Zone Steel Blue","rg":2.501,"d":0.048,"id":null,"ct":"solid","cov":"HK22 - PowerKoil 27","core":"Danger Zone","ck":"not listed","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"brunswick-danger-zone-steel-blue"},{"b":"Brunswick","n":"Energize","rg":2.478,"d":0.048,"id":0.017,"ct":"hybrid","cov":"HK22C - EVO Hybrid","core":"Zone","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"brunswick-energize"},{"b":"Brunswick","n":"Ethos Hybrid","rg":2.481,"d":0.053,"id":null,"ct":"hybrid","cov":"HK22C - SH 4.0 Hybrid","core":"Ethos","ck":"not listed","fin":"500, 2000 Siaair Micro Pad","slug":"brunswick-ethos-hybrid"},{"b":"Brunswick","n":"Fury - Emerald / Black","rg":2.524,"d":0.038,"id":null,"ct":"hybrid","cov":"PK-26 Hybrid","core":"Fury","ck":"not listed","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"brunswick-fury-emerald-black"},{"b":"Brunswick","n":"Fury - Orange / Red","rg":2.524,"d":0.038,"id":null,"ct":"pearl","cov":"PK-26 Pearl Reactive","core":"Fury","ck":"not listed","fin":"500, 1000, 2000 Siaair / Crown Factory Compound","slug":"brunswick-fury-orange-red"},{"b":"Brunswick","n":"Fury - Pink / Ice / Silver","rg":2.524,"d":0.038,"id":null,"ct":"pearl","cov":"PK-26 Pearl Reactive","core":"Fury","ck":"not listed","fin":"500, 1000, 2000 Siaair / Crown Factory Compound","slug":"brunswick-fury-pink-ice-silver"},{"b":"Brunswick","n":"Fury - Purple / Blue","rg":2.524,"d":0.038,"id":null,"ct":"hybrid","cov":"PK-26 Hybrid Reactive","core":"Fury","ck":"not listed","fin":"500, 1000, 2000 Siaair / Crown Factory Compound","slug":"brunswick-fury-purple-blue"},{"b":"Brunswick","n":"Fury - Red / Blue / Black","rg":2.524,"d":0.038,"id":null,"ct":"hybrid","cov":"PK-26 Hybrid Reactive","core":"Fury","ck":"not listed","fin":"500, 1000, 2000 Siaair / Crown Factory Compound","slug":"brunswick-fury-red-blue-black"},{"b":"Brunswick","n":"Infinity Quest Pearl","rg":2.521,"d":0.051,"id":0.01,"ct":"pearl","cov":"HK22C - EVO Pearl","core":"Infinity","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"brunswick-infinity-quest-pearl"},{"b":"Brunswick","n":"Ivory Rhino Pro","rg":2.568,"d":0.032,"id":null,"ct":"pearl","cov":"HK22 - Activator Plus 3.0 Pearl","core":"Vintage Light Bulb","ck":"not listed","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"brunswick-ivory-rhino-pro"},{"b":"Brunswick","n":"Purple Rhino Pro","rg":2.568,"d":0.032,"id":null,"ct":"solid","cov":"Savvy Hook 4.0 Solid","core":"Vintage Light Bulb","ck":"not listed","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"brunswick-purple-rhino-pro"},{"b":"Brunswick","n":"Rhino - Blue / Cadet Grey / Silver","rg":2.524,"d":0.03,"id":null,"ct":"pearl","cov":"R-16","core":"Light Bulb","ck":"not listed","fin":"500 Siaair / Crown Factory Compound / Crown Factory Polish","slug":"brunswick-rhino-blue-cadet-grey-silver"},{"b":"Brunswick","n":"Rhino - Carbon / Lime / Silver","rg":2.524,"d":0.03,"id":null,"ct":"pearl","cov":"R-16","core":"Light Bulb","ck":"not listed","fin":"500 Siaair / Crown Factory Compound / Crown Factory Polish","slug":"brunswick-rhino-carbon-lime-silver"},{"b":"Brunswick","n":"Rhino - Purple / Black","rg":2.524,"d":0.03,"id":null,"ct":"pearl","cov":"R-16","core":"Light Bulb","ck":"not listed","fin":"500, 1500, 3000 Micro Pad","slug":"brunswick-rhino-purple-black"},{"b":"Brunswick","n":"Rhino - Purple / Pink / Berry","rg":2.524,"d":0.03,"id":null,"ct":"pearl","cov":"R-16","core":"Light Bulb","ck":"not listed","fin":"500 Siaair / Crown Factory Compound / Crown Factory Polish","slug":"brunswick-rhino-purple-pink-berry"},{"b":"Brunswick","n":"Rhino - Red / Black / Gold Pearl","rg":2.524,"d":0.03,"id":null,"ct":"pearl","cov":"R-16","core":"Light Bulb","ck":"not listed","fin":"500 Siaair / Crown Factory Compound / Crown Factory Polish","slug":"brunswick-rhino-red-black-gold-pearl"},{"b":"Brunswick","n":"Strategy","rg":2.509,"d":0.047,"id":0.016,"ct":"pearl","cov":"HK22C² - EVO Pearl","core":"Dual Centric","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"brunswick-strategy"},{"b":"Brunswick","n":"Strategy Logic","rg":2.509,"d":0.047,"id":0.016,"ct":"hybrid","cov":"HK22C² - EVO Hybrid","core":"Dual Centric","ck":"asymmetric","fin":"500, 1000, 1500, Siaair / Crown Factory Compound","slug":"brunswick-strategy-logic"},{"b":"Brunswick","n":"Warning Alert","rg":2.478,"d":0.037,"id":null,"ct":"hybrid","cov":"HK22 - Savvy Hook Hybrid","core":"Alert","ck":"not listed","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"brunswick-warning-alert"},{"b":"DV8","n":"Dark Side Curse","rg":2.48,"d":0.036,"id":null,"ct":"solid","cov":"Inciter Solid","core":"Duality","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"dv8-dark-side-curse"},{"b":"DV8","n":"Double Trouble","rg":2.496,"d":0.045,"id":null,"ct":"pearl","cov":"HK22 - Havoc Pearl","core":"Dualistic","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"dv8-double-trouble"},{"b":"DV8","n":"Egomaniac","rg":2.53,"d":0.053,"id":null,"ct":"hybrid","cov":"HK22C² - Jailbreak (T8)","core":"Duplexity","ck":"not listed","fin":"500, 2000 Siaair Micro Pad","slug":"dv8-egomaniac"},{"b":"DV8","n":"Heckler Hybrid","rg":2.504,"d":0.051,"id":0.01,"ct":"hybrid","cov":"HK22C - Maximum Havoc","core":"Unholy","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"dv8-heckler-hybrid"},{"b":"DV8","n":"Heckler Taunt","rg":2.504,"d":0.051,"id":0.01,"ct":"hybrid","cov":"Maximum Havoc Hybrid","core":"Unholy","ck":"asymmetric","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"dv8-heckler-taunt"},{"b":"DV8","n":"Intense Collision","rg":2.462,"d":0.052,"id":0.019,"ct":"pearl","cov":"HK22C² - Havoc Pearl","core":"Collision","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"dv8-intense-collision"},{"b":"DV8","n":"Mantra Solid","rg":2.498,"d":0.047,"id":0.011,"ct":"solid","cov":"Inciter Xtreme Solid","core":"Mantra","ck":"asymmetric","fin":"500, 2000 Siaair Micro Pad","slug":"dv8-mantra-solid"},{"b":"DV8","n":"Outsider","rg":2.499,"d":0.04,"id":0.02,"ct":"solid","cov":"HK22 - Jailbreak (F7)","core":"Renegade","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"dv8-outsider"},{"b":"DV8","n":"Smooth Criminal","rg":2.471,"d":0.028,"id":null,"ct":"hybrid","cov":"Jailbreak (S5)","core":"Larceny","ck":"not listed","fin":"500, 1000, 3000 Siaair Micro Pad","slug":"dv8-smooth-criminal"},{"b":"Ebonite","n":"Game Breaker 5 Hybrid","rg":2.48,"d":0.048,"id":null,"ct":"hybrid","cov":"HK22 - GB 12.7 Hybrid","core":"Enhanced V2","ck":"not listed","fin":"500, 2000 Siaair Micro Pad","slug":"ebonite-game-breaker-5-hybrid"},{"b":"Ebonite","n":"Go Time","rg":2.508,"d":0.054,"id":null,"ct":"solid","cov":"HK22 - GB 13.7 Solid","core":"Big Time","ck":"not listed","fin":"500, 1500 Siaair Micro Pad","slug":"ebonite-go-time"},{"b":"Ebonite","n":"Spartan Pearl","rg":2.473,"d":0.053,"id":0.019,"ct":"pearl","cov":"HK22C² - Optimize Pearl","core":"Iron Fist V2","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"ebonite-spartan-pearl"},{"b":"Ebonite","n":"The Great One","rg":2.466,"d":0.056,"id":0.027,"ct":"solid","cov":"HK22C² - GB 15.1 Solid","core":"Centrex Mass Bias","ck":"asymmetric","fin":"500, 1000, 3000 Siaair Micro Pad","slug":"ebonite-the-great-one"},{"b":"Ebonite","n":"Turbo X NU","rg":2.517,"d":0.04,"id":null,"ct":"urethane","cov":"NU Active","core":"Turbo","ck":"not listed","fin":"500, 1000 Siaair Micro Pad","slug":"ebonite-turbo-x-nu"},{"b":"Ebonite","n":"Turbo X Pearl","rg":2.517,"d":0.04,"id":null,"ct":"pearl","cov":"HK22 - GB 10.7 Pearl","core":"Turbo","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"ebonite-turbo-x-pearl"},{"b":"Hammer","n":"Arctic Vibe","rg":2.51,"d":0.042,"id":null,"ct":"hybrid","cov":"HK22 - CT Max Hybrid","core":"Vibe","ck":"symmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-arctic-vibe"},{"b":"Hammer","n":"Black Pearl Urethane","rg":2.65,"d":0.015,"id":null,"ct":"urethane","cov":"Urethane Pearl 78D","core":"LED","ck":"symmetric","fin":"500 Siaair Micro Pad","slug":"hammer-black-pearl-urethane"},{"b":"Hammer","n":"Black Urethane - Original","rg":2.65,"d":0.015,"id":null,"ct":"urethane","cov":"Urethane","core":"LED","ck":"symmetric","fin":"500 AbralonⓇ","slug":"hammer-black-urethane-original"},{"b":"Hammer","n":"Black Widow - Black / Gold","rg":2.5,"d":0.058,"id":0.016,"ct":"hybrid","cov":"Aggression Hybrid","core":"Gas Mask","ck":"asymmetric","fin":"500/1000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-black-widow-black-gold"},{"b":"Hammer","n":"Black Widow - Gold","rg":2.5,"d":0.058,"id":0.016,"ct":"pearl","cov":"Semtex Pearl","core":"Gas Mask","ck":"asymmetric","fin":"500/1000 Abralon TM Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-black-widow-gold"},{"b":"Hammer","n":"Black Widow - Pink","rg":2.5,"d":0.058,"id":0.016,"ct":"pearl","cov":"Aggression Pearl CFI","core":"Gas Mask","ck":"asymmetric","fin":"500/1000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-black-widow-pink"},{"b":"Hammer","n":"Black Widow 2.0","rg":2.5,"d":0.058,"id":0.016,"ct":"solid","cov":"Aggression Solid","core":"Gas Mask","ck":"asymmetric","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"hammer-black-widow-2-0"},{"b":"Hammer","n":"Black Widow 2.0 Hybrid","rg":2.5,"d":0.058,"id":0.016,"ct":"hybrid","cov":"HK22 - Aggression Hybrid","core":"Gas Mask","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"hammer-black-widow-2-0-hybrid"},{"b":"Hammer","n":"Black Widow 3.0","rg":2.5,"d":0.058,"id":0.016,"ct":"solid","cov":"HK22 - Aggression Solid","core":"Gas Mask","ck":"asymmetric","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"hammer-black-widow-3-0"},{"b":"Hammer","n":"Black Widow 3.0 Dynasty","rg":2.5,"d":0.058,"id":0.016,"ct":"solid","cov":"HK22 - Cohesion Solid","core":"Gas Mask","ck":"asymmetric","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"hammer-black-widow-3-0-dynasty"},{"b":"Hammer","n":"Black Widow Ghost Pearl","rg":2.5,"d":0.058,"id":0.016,"ct":"pearl","cov":"Aggression Pearl","core":"Gas Mask","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"hammer-black-widow-ghost-pearl"},{"b":"Hammer","n":"Black Widow Mania","rg":2.5,"d":0.058,"id":0.016,"ct":"pearl","cov":"HK22 - Cohesion Pearl","core":"Gas Mask","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-black-widow-mania"},{"b":"Hammer","n":"Black Widow Spare+","rg":2.48,"d":0.058,"id":0.013,"ct":"plastic","cov":"Polyester","core":"Gas Mask","ck":"asymmetric","fin":"500, 1000, 2000 Siaair / Factory Polish","slug":"hammer-black-widow-spare-plus"},{"b":"Hammer","n":"Black Widow Tour V1","rg":2.5,"d":0.034,"id":0.016,"ct":"hybrid","cov":"HK22 - Aggression Hybrid","core":"Gas Mask Low Diff","ck":"asymmetric","fin":"500, 1000, 3000 Siaair Micro Pad","slug":"hammer-black-widow-tour-v1"},{"b":"Hammer","n":"Black Widow Urethane","rg":2.5,"d":0.058,"id":0.016,"ct":"urethane","cov":"Urethane Pearl","core":"Gas Mask","ck":"asymmetric","fin":"360, 800 Siaair Micro Pad","slug":"hammer-black-widow-urethane"},{"b":"Hammer","n":"Black Widow Viz-A-Ball","rg":2.48,"d":0.058,"id":0.013,"ct":"plastic","cov":"Polyester","core":"Gas Mask","ck":"asymmetric","fin":"Factory Polish","slug":"hammer-black-widow-viz-a-ball"},{"b":"Hammer","n":"Blacklist","rg":2.545,"d":0.047,"id":null,"ct":"pearl","cov":"HK22 - Cohesion Pearl","core":"Stacked LED","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-blacklist"},{"b":"Hammer","n":"Blue Vibe","rg":2.51,"d":0.042,"id":null,"ct":"reactive","cov":"CT Reactive Plus","core":"Vibe","ck":"symmetric","fin":"500/2000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-blue-vibe"},{"b":"Hammer","n":"Bubblegum Vibe","rg":2.51,"d":0.042,"id":null,"ct":"pearl","cov":"HK22 - CT Max Pearl","core":"Vibe","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Compound","slug":"hammer-bubblegum-vibe"},{"b":"Hammer","n":"Cherry Vibe","rg":2.51,"d":0.042,"id":null,"ct":"reactive","cov":"CT Reactive","core":"Vibe","ck":"symmetric","fin":"500/2000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-cherry-vibe"},{"b":"Hammer","n":"Dark Web Hybrid","rg":2.514,"d":0.048,"id":null,"ct":"hybrid","cov":"HK22 - Aggression Hybrid","core":"Modified Spheroid","ck":"not listed","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"hammer-dark-web-hybrid"},{"b":"Hammer","n":"Deep Ocean Vibe","rg":2.51,"d":0.042,"id":null,"ct":"solid","cov":"HK22 - CT Reactive Plus","core":"Vibe","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Compound","slug":"hammer-deep-ocean-vibe"},{"b":"Hammer","n":"Diesel Ball","rg":2.51,"d":0.046,"id":null,"ct":"hybrid","cov":"NBT Hybrid","core":"Diesel","ck":"symmetric","fin":"500/2000 Abralon","slug":"hammer-diesel-ball"},{"b":"Hammer","n":"Diesel Torque","rg":2.51,"d":0.046,"id":null,"ct":"solid","cov":"Juiced Solid","core":"Diesel","ck":"symmetric","fin":"500/2000 Abralon","slug":"hammer-diesel-torque"},{"b":"Hammer","n":"Effect Tour","rg":2.472,"d":0.036,"id":0.012,"ct":"solid","cov":"Tour V3 Solid","core":"Huntsman Tour","ck":"asymmetric","fin":"500, 1500 Siaair Micro Pad","slug":"hammer-hammer-effect-tour"},{"b":"Hammer","n":"Fallout","rg":2.52,"d":0.052,"id":null,"ct":"solid","cov":"HK22C² Solid","core":"Aftermath","ck":"not listed","fin":"500, 2000 Siaair Micro Pad","slug":"hammer-fallout"},{"b":"Hammer","n":"Fierce Phobia","rg":2.49,"d":0.054,"id":null,"ct":"hybrid","cov":"Semtex Hybrid","core":"Phobia","ck":"symmetric","fin":"500/2000 Abralon","slug":"hammer-fierce-phobia"},{"b":"Hammer","n":"Flawless","rg":2.52,"d":0.041,"id":null,"ct":"pearl","cov":"Juiced Pearl","core":"40 Watt","ck":"symmetric","fin":"500/1000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-flawless"},{"b":"Hammer","n":"Fugitive","rg":2.486,"d":0.052,"id":null,"ct":"pearl","cov":"Juiced Pearl","core":"Fugitive","ck":"symmetric","fin":"500, 1000 Siaair / Crown Factory Compound","slug":"hammer-fugitive"},{"b":"Hammer","n":"Fugitive Solid","rg":2.486,"d":0.052,"id":null,"ct":"solid","cov":"Juiced Solid","core":"Fugitive","ck":"symmetric","fin":"500, 2000 Siaair Micro Pad","slug":"hammer-fugitive-solid"},{"b":"Hammer","n":"Full Effect","rg":2.47,"d":0.05,"id":0.017,"ct":"hybrid","cov":"HK22C² Hybrid","core":"Huntsman","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-full-effect"},{"b":"Hammer","n":"Gauntlet","rg":2.5,"d":0.05,"id":0.012,"ct":"hybrid","cov":"Semtex Hybrid CFI","core":"Gauntlet","ck":"asymmetric","fin":"500/2000 Abralon","slug":"hammer-gauntlet"},{"b":"Hammer","n":"Gauntlet Fury","rg":2.5,"d":0.05,"id":0.012,"ct":"pearl","cov":"Semtex Pearl CFI","core":"Gauntlet","ck":"asymmetric","fin":"500/1000 Abralon Polished with Powerhouse Factory Finish Polish","slug":"hammer-gauntlet-fury"},{"b":"Hammer","n":"Hammerhead Pearl","rg":2.481,"d":0.048,"id":null,"ct":"pearl","cov":"HK22 - Aggression Pearl","core":"Spheroid","ck":"symmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-hammerhead-pearl"},{"b":"Hammer","n":"Hazmat","rg":2.479,"d":0.055,"id":null,"ct":"hybrid","cov":"HK22 - Semtex Hybrid","core":"Hazmat","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-hazmat"},{"b":"Hammer","n":"Hazmat Solid","rg":2.479,"d":0.055,"id":null,"ct":"solid","cov":"Semtex Solid","core":"Hazmat","ck":"not listed","fin":"500, 2000 Siaair Micro Pad","slug":"hammer-hazmat-solid"},{"b":"Hammer","n":"Infamous","rg":2.559,"d":0.052,"id":null,"ct":"solid","cov":"Envy Solid","core":"Infamous","ck":"symmetric","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"hammer-infamous"},{"b":"Hammer","n":"Maximum Effect","rg":2.47,"d":0.05,"id":0.017,"ct":"hybrid","cov":"HK22 - Cohesion Hybrid CFI","core":"Huntsman","ck":"asymmetric","fin":"500, 1500 Siaair Micro Pad","slug":"hammer-maximum-effect"},{"b":"Hammer","n":"NU 2.0","rg":2.586,"d":0.027,"id":null,"ct":"urethane","cov":"NU Active","core":"LED","ck":"symmetric","fin":"500, 2000 Siaair Micro Pad","slug":"hammer-nu-2-0"},{"b":"Hammer","n":"NU Blue Hammer","rg":2.586,"d":0.027,"id":null,"ct":"urethane","cov":"Not Urethane","core":"LED","ck":"symmetric","fin":"500, 1000 Siaair Micro Pad","slug":"hammer-nu-blue-hammer"},{"b":"Hammer","n":"Obsession","rg":2.468,"d":0.05,"id":0.013,"ct":"solid","cov":"Envy Solid CFI","core":"Obsession","ck":"asymmetric","fin":"500, 1500 Siaair Micro Pad","slug":"hammer-obsession"},{"b":"Hammer","n":"Obsession Tour","rg":2.469,"d":0.034,"id":0.013,"ct":"solid","cov":"Tour V2 Solid","core":"Obsession Tour","ck":"asymmetric","fin":"500, 1000 Siaair Micro Pad","slug":"hammer-obsession-tour"},{"b":"Hammer","n":"Obsession Tour Pearl","rg":2.469,"d":0.034,"id":0.013,"ct":"pearl","cov":"Tour V2 Pearl","core":"Obsession Tour","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"hammer-obsession-tour-pearl"},{"b":"Hammer","n":"Onyx Vibe - Black Sparkle","rg":2.51,"d":0.042,"id":null,"ct":"reactive","cov":"CT Reactive Max","core":"Vibe","ck":"symmetric","fin":"500/2000 Abralon TM Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-onyx-vibe-black-sparkle"},{"b":"Hammer","n":"Orange Vibe","rg":2.51,"d":0.042,"id":null,"ct":"reactive","cov":"CT Reactive Plus","core":"Vibe","ck":"symmetric","fin":"500/2000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-orange-vibe"},{"b":"Hammer","n":"Pure Hammer - Black","rg":2.48,"d":0.039,"id":null,"ct":"urethane","cov":"Urethane","core":"2-piece","ck":"not listed","fin":"Matte","slug":"hammer-pure-hammer-black"},{"b":"Hammer","n":"Purple Pearl Urethane","rg":2.65,"d":0.015,"id":null,"ct":"urethane","cov":"Urethane Pearl","core":"LED","ck":"symmetric","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"hammer-purple-pearl-urethane"},{"b":"Hammer","n":"Purple Pearl Urethane 78D","rg":2.632,"d":0.034,"id":null,"ct":"urethane","cov":"Urethane Pearl 78D","core":"Super LED","ck":"not listed","fin":"500 Siaair Micro Pad","slug":"hammer-purple-pearl-urethane-78d"},{"b":"Hammer","n":"Radioactive Vibe","rg":2.51,"d":0.042,"id":null,"ct":"solid","cov":"HK22 - CT Reactive Max","core":"Vibe","ck":"symmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-radioactive-vibe"},{"b":"Hammer","n":"Raw Hammer - Black","rg":2.537,"d":0.038,"id":null,"ct":"solid","cov":"Juiced Solid","core":"Raw Hammer","ck":"symmetric","fin":"500, 1500, 3000 Siaair Micro Pad","slug":"hammer-raw-hammer-black"},{"b":"Hammer","n":"Raw Hammer - Black / Grey","rg":2.537,"d":0.038,"id":null,"ct":"solid","cov":"Juiced Solid","core":"Raw Hammer","ck":"symmetric","fin":"500, 1500, 3000 Siaair Micro Pad","slug":"hammer-raw-hammer-black-grey"},{"b":"Hammer","n":"Raw Hammer - Black / Purple / Teal","rg":2.537,"d":0.038,"id":null,"ct":"pearl","cov":"Juiced Pearl","core":"Raw Hammer","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Polish","slug":"hammer-raw-hammer-black-purple-teal"},{"b":"Hammer","n":"Raw Hammer - Blue / Black / Orange","rg":2.537,"d":0.038,"id":null,"ct":"hybrid","cov":"Juiced Hybrid","core":"Raw Hammer","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Compound","slug":"hammer-raw-hammer-blue-black-orange"},{"b":"Hammer","n":"Raw Hammer - Blue / Silver / White","rg":2.537,"d":0.038,"id":null,"ct":"pearl","cov":"Juiced Pearl","core":"Raw Hammer","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Polish","slug":"hammer-raw-hammer-blue-silver-white"},{"b":"Hammer","n":"Raw Hammer - Orange / Black","rg":2.537,"d":0.038,"id":null,"ct":"hybrid","cov":"Juiced Hybrid","core":"Raw Hammer","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Compound","slug":"hammer-raw-hammer-orange-black"},{"b":"Hammer","n":"Raw Hammer - Purple / Pink / Silver","rg":2.537,"d":0.038,"id":null,"ct":"pearl","cov":"Juiced Pearl","core":"Raw Hammer","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Polish","slug":"hammer-raw-hammer-purple-pink-silver"},{"b":"Hammer","n":"Raw Hammer - Red / Smoke / Black","rg":2.537,"d":0.038,"id":null,"ct":"hybrid","cov":"Juiced Hybrid","core":"Raw Hammer","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Compound","slug":"hammer-raw-hammer-red-smoke-black"},{"b":"Hammer","n":"Raw Hammer - Red / White / Purple","rg":2.537,"d":0.038,"id":null,"ct":"pearl","cov":"Juiced Pearl","core":"Raw Hammer","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Polish","slug":"hammer-raw-hammer-red-white-purple"},{"b":"Hammer","n":"Raw Hammer - Smoke / Blue / Gold","rg":2.537,"d":0.038,"id":null,"ct":"pearl","cov":"Juiced Pearl","core":"Raw Hammer","ck":"symmetric","fin":"500, 1000, 2000 Siaair / Factory Polish","slug":"hammer-raw-hammer-smoke-blue-gold"},{"b":"Hammer","n":"Rebel Yell","rg":2.48,"d":0.044,"id":null,"ct":"pearl","cov":"Juiced Pearl","core":"Rebel","ck":"symmetric","fin":"500/2000 Abralon Polished with Factory Finish Polish","slug":"hammer-rebel-yell"},{"b":"Hammer","n":"Reckoning","rg":2.474,"d":0.053,"id":0.016,"ct":"solid","cov":"HK22C² Solid","core":"Vindicator","ck":"asymmetric","fin":"500, 1000 Siaair Micro Pad","slug":"hammer-reckoning"},{"b":"Hammer","n":"Redemption Hybrid","rg":2.498,"d":0.053,"id":0.015,"ct":"hybrid","cov":"Aggression NE Hybrid","core":"Redemption","ck":"asymmetric","fin":"500, 1000 Siaair / Crown Factory Compound","slug":"hammer-redemption-hybrid"},{"b":"Hammer","n":"Redemption Pearl","rg":2.498,"d":0.053,"id":0.015,"ct":"pearl","cov":"Aggression NE Pearl","core":"Redemption","ck":"asymmetric","fin":"500 Siaair / Crown Factory Compound","slug":"hammer-redemption-pearl"},{"b":"Hammer","n":"Redemption Solid","rg":2.498,"d":0.053,"id":0.015,"ct":"solid","cov":"Aggression NE Solid","core":"Redemption","ck":"asymmetric","fin":"360, 500, 2000 Siaair Micro Pad","slug":"hammer-redemption-solid"},{"b":"Hammer","n":"Rhodman Pearl","rg":2.48,"d":0.048,"id":null,"ct":"pearl","cov":"Juiced Maxx Pearl","core":"Spheroid","ck":"symmetric","fin":"500/2000 Abralon w/Powerhouse Factory Finish Polish","slug":"hammer-rhodman-pearl"},{"b":"Hammer","n":"Rip&#39;d","rg":2.48,"d":0.054,"id":0.014,"ct":"hybrid","cov":"Aggression Hybrid CFI","core":"Rip'D","ck":"asymmetric","fin":"500/1000 Abralon Polished with Powerhouse Factory Finish Polish","slug":"hammer-rip-39-d"},{"b":"Hammer","n":"Rip&#39;d Pearl","rg":2.48,"d":0.054,"id":0.014,"ct":"pearl","cov":"Aggression Pearl CFI","core":"Rip'D","ck":"asymmetric","fin":"500/1000/3000 Abralon","slug":"hammer-rip-39-d-pearl"},{"b":"Hammer","n":"Rip&#39;d Solid","rg":2.48,"d":0.054,"id":0.014,"ct":"solid","cov":"Aggression Solid CFI","core":"Rip'D","ck":"asymmetric","fin":"500/1000/2000 Abralon","slug":"hammer-rip-39-d-solid"},{"b":"Hammer","n":"Ruthless","rg":2.52,"d":0.041,"id":null,"ct":"solid","cov":"Juiced Solid","core":"40 Watt","ck":"symmetric","fin":"500/2000 Abralon","slug":"hammer-ruthless"},{"b":"Hammer","n":"Scandal/S","rg":2.48,"d":0.054,"id":null,"ct":"hybrid","cov":"Semtex Hybrid CFI","core":"Scandal","ck":"symmetric","fin":"500/2000 Abralon","slug":"hammer-scandal-s"},{"b":"Hammer","n":"Scorpion","rg":2.52,"d":0.043,"id":null,"ct":"hybrid","cov":"Semtex Hybrid","core":"LED 2.0","ck":"symmetric","fin":"500, 1000, 2000 Siaair Micro Pad","slug":"hammer-scorpion"},{"b":"Hammer","n":"Sling Blade","rg":2.48,"d":0.039,"id":null,"ct":"pearl","cov":"Reactive Pearl","core":"2-piece","ck":"not listed","fin":"Polished","slug":"hammer-sling-blade"},{"b":"Hammer","n":"Spawn","rg":2.501,"d":0.05,"id":0.012,"ct":"solid","cov":"HK22C² Solid","core":"Gauntlet","ck":"asymmetric","fin":"500, 1000 Siaair Micro Pad","slug":"hammer-spawn"},{"b":"Hammer","n":"Statement Hybrid","rg":2.47,"d":0.054,"id":0.015,"ct":"hybrid","cov":"Aggression Hybrid CFI","core":"Statement","ck":"asymmetric","fin":"500/1000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-statement-hybrid"},{"b":"Hammer","n":"Statement Pearl","rg":2.47,"d":0.054,"id":0.015,"ct":"pearl","cov":"Aggression Pearl CFI","core":"Statement","ck":"asymmetric","fin":"500/1000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-statement-pearl"},{"b":"Hammer","n":"Statement Solid","rg":2.47,"d":0.054,"id":0.015,"ct":"solid","cov":"Aggression Solid CFI","core":"Statement","ck":"asymmetric","fin":"500/2000 Abralon","slug":"hammer-statement-solid"},{"b":"Hammer","n":"Web","rg":2.48,"d":0.048,"id":null,"ct":"hybrid","cov":"Aggression Hybrid","core":"Spheroid","ck":"symmetric","fin":"500/2000 Abralon","slug":"hammer-web"},{"b":"Hammer","n":"Web M.B.","rg":2.48,"d":0.048,"id":0.018,"ct":"pearl","cov":"Semtex NE Pearl","core":"Spheroid","ck":"asymmetric","fin":"500, 1000 Siaair / Crown Factory Compound","slug":"hammer-web-m-b"},{"b":"Hammer","n":"Web Pearl","rg":2.481,"d":0.048,"id":null,"ct":"pearl","cov":"Aggression Pearl","core":"Spheroid","ck":"symmetric","fin":"500, 1000, 1500 Siaair / Crown Factory Compound","slug":"hammer-web-pearl"},{"b":"Hammer","n":"Web Pearl - Original","rg":2.48,"d":0.048,"id":null,"ct":"pearl","cov":"Aggression Pearl","core":"Spheroid","ck":"symmetric","fin":"500/1000 Abralon, Polished W/ Powerhouse Factory Finish Polish","slug":"hammer-web-pearl-original"},{"b":"Hammer","n":"Web Tour Edition","rg":2.47,"d":0.03,"id":null,"ct":"solid","cov":"Tour V1 Solid","core":"Spheroid TE","ck":"symmetric","fin":"360/1000 Abralon","slug":"hammer-web-tour-edition"},{"b":"Hammer","n":"Web Tour Edition Hybrid","rg":2.47,"d":0.03,"id":null,"ct":"hybrid","cov":"Tour V1 Hybrid","core":"Spheroid TE","ck":"symmetric","fin":"500, 1500 Siaair Micro Pad","slug":"hammer-web-tour-edition-hybrid"},{"b":"Hammer","n":"Widow Spare - Blue / Orange / Smoke","rg":2.48,"d":0.058,"id":0.013,"ct":"plastic","cov":"Polyester","core":"Gas Mask","ck":"asymmetric","fin":"800/1000/2000 Abralon Polished w/ Powerhouse Factory Finish Polish","slug":"hammer-widow-spare-blue-orange-smoke"},{"b":"Hammer","n":"Zero Mercy Hybrid","rg":2.524,"d":0.053,"id":0.02,"ct":"hybrid","cov":"HK22C² Hybrid","core":"Super Offset","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-zero-mercy-hybrid"},{"b":"Hammer","n":"Zero Mercy Pearl","rg":2.524,"d":0.053,"id":0.02,"ct":"pearl","cov":"HK22C² Pearl","core":"Super Offset","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"hammer-zero-mercy-pearl"},{"b":"Hammer","n":"Zero Mercy Solid","rg":2.524,"d":0.053,"id":0.02,"ct":"solid","cov":"HK22C² Solid","core":"Super Offset","ck":"asymmetric","fin":"500, 1500 Siaair Micro Pad","slug":"hammer-zero-mercy-solid"},{"b":"Hammer","n":"Zero Mercy Tour","rg":2.469,"d":0.034,"id":0.013,"ct":"solid","cov":"C² Tour Edition","core":"Obsession Tour","ck":"asymmetric","fin":"500, 1000 Siaair Micro Pad","slug":"hammer-zero-mercy-tour"},{"b":"Motiv","n":"2020 Revolt","rg":2.47,"d":0.056,"id":null,"ct":"solid","cov":"Coercion HFS Reactive","core":"Vanquish","ck":"not listed","fin":"3500 Grit LSS","slug":"motiv-2020-revolt"},{"b":"Motiv","n":"Apex Jackal","rg":2.52,"d":0.055,"id":0.02,"ct":"pearl","cov":"Propulsion MXV Pearl Reactive","core":"Apex Predator","ck":"asymmetric","fin":"5000 Grit LSS","slug":"motiv-apex-jackal"},{"b":"Motiv","n":"Ascend - Dark Purple/Purple/Blue","rg":2.59,"d":0.023,"id":null,"ct":"pearl","cov":"Vitality Pearl Reactive","core":"Flux V2","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-ascend-dark-purple-purple-blue"},{"b":"Motiv","n":"Ascend - Green/Teal/Black","rg":2.59,"d":0.023,"id":null,"ct":"pearl","cov":"Vitality Pearl Reactive","core":"Flux V2","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-ascend-green-teal-black"},{"b":"Motiv","n":"Ascend - Navy/Teal/Yellow","rg":2.59,"d":0.023,"id":null,"ct":"pearl","cov":"Vitality Pearl Reactive","core":"Flux V2","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-ascend-navy-teal-yellow"},{"b":"Motiv","n":"Ascend - Red/Black/Tangerine","rg":2.59,"d":0.023,"id":null,"ct":"pearl","cov":"Vitality Pearl Reactive","core":"Flux V2","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-ascend-red-black-tangerine"},{"b":"Motiv","n":"Aspire - Black/Red/Gold","rg":2.75,"d":0.028,"id":null,"ct":"plastic","cov":"Polyester","core":"Tyro","ck":"not listed","fin":"6000 Grit LSP","slug":"motiv-aspire-black-red-gold"},{"b":"Motiv","n":"Aspire - Navy/Red/Blue","rg":2.75,"d":0.028,"id":null,"ct":"plastic","cov":"Polyester","core":"Tyro","ck":"not listed","fin":"6000 Grit LSP","slug":"motiv-aspire-navy-red-blue"},{"b":"Motiv","n":"Aspire - Purple/Silver/Black","rg":2.75,"d":0.028,"id":null,"ct":"plastic","cov":"Polyester","core":"Tyro","ck":"not listed","fin":"6000 Grit LSP","slug":"motiv-aspire-purple-silver-black"},{"b":"Motiv","n":"Aspire - Sky Blue/Silver/White","rg":2.75,"d":0.028,"id":null,"ct":"plastic","cov":"Polyester","core":"Tyro","ck":"not listed","fin":"6000 Grit LSP","slug":"motiv-aspire-sky-blue-silver-white"},{"b":"Motiv","n":"Black Jackal","rg":2.47,"d":0.055,"id":0.019,"ct":"solid","cov":"Coercion HV2 Reactive","core":"Predator V3","ck":"asymmetric","fin":"2000 Grit LSS","slug":"motiv-black-jackal"},{"b":"Motiv","n":"Black Venom","rg":2.47,"d":0.036,"id":0.013,"ct":"solid","cov":"Leverage MFS Solid Reactive","core":"Gear APG","ck":"asymmetric","fin":"4000 Grit LSS","slug":"motiv-black-venom"},{"b":"Motiv","n":"Evoke Hysteria","rg":2.48,"d":0.05,"id":0.015,"ct":"pearl","cov":"Propulsion MXV Pearl Reactive","core":"Overload","ck":"asymmetric","fin":"4000 Grit LSS","slug":"motiv-evoke-hysteria"},{"b":"Motiv","n":"Evoke Mayhem","rg":2.48,"d":0.05,"id":0.015,"ct":"solid","cov":"Propulsion MXV Solid Reactive","core":"Overload","ck":"asymmetric","fin":"2000 Grit LSS","slug":"motiv-evoke-mayhem"},{"b":"Motiv","n":"Forge Fuel","rg":2.47,"d":0.055,"id":null,"ct":"solid","cov":"Leverage MXT Solid Reactive","core":"Detonator","ck":"symmetric","fin":"1000 Grit LSS","slug":"motiv-forge-fuel"},{"b":"Motiv","n":"Frenzy - Blue / Teal","rg":2.55,"d":0.03,"id":null,"ct":"pearl","cov":"Vitality Pearl Reactive","core":"Excel","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-frenzy-blue-teal"},{"b":"Motiv","n":"Frenzy - Red / Black","rg":2.55,"d":0.03,"id":null,"ct":"pearl","cov":"Vitality Pearl Reactive","core":"Excel","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-frenzy-red-black"},{"b":"Motiv","n":"Gold Revolt","rg":2.47,"d":0.056,"id":null,"ct":"pearl","cov":"Coercion HFP Reactive","core":"Vanquish","ck":"not listed","fin":"3000 Grit LSS","slug":"motiv-gold-revolt"},{"b":"Motiv","n":"Hyper Venom","rg":2.48,"d":0.034,"id":null,"ct":"pearl","cov":"Propulsion MXR Pearl Reactive","core":"Gear","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-hyper-venom"},{"b":"Motiv","n":"Jackal Attack","rg":2.47,"d":0.055,"id":0.019,"ct":"solid","cov":"Coercion HV2 Reactive","core":"Predator V3","ck":"asymmetric","fin":"2000 Grit LSS","slug":"motiv-jackal-attack"},{"b":"Motiv","n":"Jackal Boss","rg":2.47,"d":0.054,"id":0.015,"ct":"hybrid","cov":"Coercion HVH Reactive","core":"Predator V2","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-jackal-boss"},{"b":"Motiv","n":"Jackal Chase","rg":2.47,"d":0.055,"id":0.019,"ct":"hybrid","cov":"Coercion HVH Reactive","core":"Predator V3","ck":"asymmetric","fin":"2000 Grit Laser Scan Sanded","slug":"motiv-jackal-chase"},{"b":"Motiv","n":"Jackal Fury","rg":2.47,"d":0.054,"id":0.015,"ct":"pearl","cov":"Coercion Pearl","core":"Predator V2","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-jackal-fury"},{"b":"Motiv","n":"Jackal Ghost V2","rg":2.47,"d":0.054,"id":0.015,"ct":"solid","cov":"Leverage HFS Reactive","core":"Predator V2","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-jackal-ghost-v2"},{"b":"Motiv","n":"Jackal Howl","rg":2.47,"d":0.054,"id":0.015,"ct":"solid","cov":"Coercion HFS Reactive","core":"Predator V2","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-jackal-howl"},{"b":"Motiv","n":"Jackal Hunt","rg":2.47,"d":0.055,"id":0.019,"ct":"solid","cov":"Coercion HV2 Reactive","core":"Predator V3","ck":"asymmetric","fin":"2000 Grit LSS","slug":"motiv-jackal-hunt"},{"b":"Motiv","n":"Jackal Magic","rg":2.47,"d":0.054,"id":0.015,"ct":"hybrid","cov":"Coercion HFH Reactive","core":"Predator V2 (16#-14#) / Sinister (13#-12#)","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-jackal-magic"},{"b":"Motiv","n":"Jackal Onyx","rg":2.47,"d":0.054,"id":0.015,"ct":"solid","cov":"Leverage HXC Solid Reactive","core":"Predator V2","ck":"asymmetric","fin":"1000 Grit LSS","slug":"motiv-jackal-onyx"},{"b":"Motiv","n":"Jackal Scar","rg":2.47,"d":0.054,"id":0.015,"ct":"hybrid","cov":"Coercion HVH Reactive","core":"Predator V2","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-jackal-scar"},{"b":"Motiv","n":"Jackal Shadow","rg":2.47,"d":0.054,"id":0.015,"ct":"solid","cov":"Leverage Solid Reactive","core":"Predator V2","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-jackal-shadow"},{"b":"Motiv","n":"Jackal Shred","rg":2.47,"d":0.055,"id":0.019,"ct":"solid","cov":"Coercion HV2 Solid","core":"Predator V3","ck":"asymmetric","fin":"2000 Grit LSS","slug":"motiv-jackal-shred"},{"b":"Motiv","n":"Jackal Slash","rg":2.47,"d":0.055,"id":0.019,"ct":"solid","cov":"Coercion HV2","core":"Predator V3","ck":"asymmetric","fin":"2000 Grit LSS","slug":"motiv-jackal-slash"},{"b":"Motiv","n":"Jackal Warpath","rg":2.47,"d":0.054,"id":0.015,"ct":"solid","cov":"Leverage MXT Solid Reactive","core":"Predator V2","ck":"asymmetric","fin":"1000 Grit LSS","slug":"motiv-jackal-warpath"},{"b":"Motiv","n":"Jackal Wild","rg":2.47,"d":0.054,"id":0.015,"ct":"solid","cov":"Coercion HFS Solid","core":"Predator V2","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-jackal-wild"},{"b":"Motiv","n":"King Venom","rg":2.47,"d":0.047,"id":null,"ct":"hybrid","cov":"Propulsion MXV Hybrid Reactive","core":"Sigma","ck":"not listed","fin":"2000 Grit LSP","slug":"motiv-king-venom"},{"b":"Motiv","n":"Max Thrill Hybrid","rg":2.55,"d":0.037,"id":null,"ct":"hybrid","cov":"Turmoil XP3 Hybrid Reactive","core":"Halogen","ck":"not listed","fin":"5500 Grit LSP","slug":"motiv-max-thrill-hybrid"},{"b":"Motiv","n":"Max Thrill Pearl","rg":2.55,"d":0.037,"id":null,"ct":"pearl","cov":"Turmoil XP3 Pearl Reactive","core":"Halogen","ck":"not listed","fin":"5500 Grit LSP","slug":"motiv-max-thrill-pearl"},{"b":"Motiv","n":"Nebula","rg":2.5,"d":0.045,"id":null,"ct":"pearl","cov":"Dark Matter Propulsion Pearl Reactive","core":"Hadron","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-nebula"},{"b":"Motiv","n":"Orion Nebula","rg":2.5,"d":0.045,"id":null,"ct":"solid","cov":"Dynamic Leverage Solid Reactive","core":"Hadron","ck":"symmetric","fin":"3000 Grit LSS","slug":"motiv-orion-nebula"},{"b":"Motiv","n":"Raptor Altitude","rg":2.5,"d":0.052,"id":null,"ct":"pearl","cov":"Infusion HV Pearl Reactive","core":"Affliction","ck":"not listed","fin":"5500 Grit LSP","slug":"motiv-raptor-altitude"},{"b":"Motiv","n":"Raptor Pursuit","rg":2.48,"d":0.055,"id":null,"ct":"pearl","cov":"Aerial Propulsion Pearl Reactive","core":"Affliction V2","ck":"symmetric","fin":"5500 Grit LSP","slug":"motiv-raptor-pursuit"},{"b":"Motiv","n":"Raptor Supreme","rg":2.5,"d":0.052,"id":null,"ct":"solid","cov":"Coercion MXC Solid Reactive","core":"Affliction","ck":"symmetric","fin":"3000 Grit LSS","slug":"motiv-raptor-supreme"},{"b":"Motiv","n":"Rising Venom","rg":2.47,"d":0.036,"id":0.013,"ct":"solid","cov":"Turmoil MFS Solid Reactive","core":"Gear APG","ck":"asymmetric","fin":"4000 Grit LSS","slug":"motiv-rising-venom"},{"b":"Motiv","n":"Royal Revolt","rg":2.47,"d":0.056,"id":null,"ct":"solid","cov":"Coercion HFS Reactive","core":"Vanquish","ck":"not listed","fin":"3000 Grit LSS","slug":"motiv-royal-revolt"},{"b":"Motiv","n":"Royal Venom","rg":2.48,"d":0.056,"id":null,"ct":"hybrid","cov":"Propulsion MXV Hybrid Reactive","core":"Torx V3","ck":"not listed","fin":"3000 Grit LSS","slug":"motiv-royal-venom"},{"b":"Motiv","n":"Sapphire Jackal","rg":2.46,"d":0.06,"id":0.015,"ct":"solid","cov":"Turmoil MFS Solid Reactive","core":"Predator","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-sapphire-jackal"},{"b":"Motiv","n":"Shadow Tank","rg":2.57,"d":0.015,"id":null,"ct":"pearl","cov":"Frixion M7 Pearl MCP","core":"Flux","ck":"symmetric","fin":"1000 Grit LSS","slug":"motiv-shadow-tank"},{"b":"Motiv","n":"Sigma Tour Pearl","rg":2.47,"d":0.047,"id":null,"ct":"pearl","cov":"Atomic Propulsion Pearl Reactive","core":"Sigma","ck":"symmetric","fin":"5000 Grit LSS","slug":"motiv-sigma-tour-pearl"},{"b":"Motiv","n":"Supra Sport","rg":2.55,"d":0.043,"id":null,"ct":"solid","cov":"Leverage MFS Solid Reactive","core":"Quadfire","ck":"symmetric","fin":"4000 Grit LSS","slug":"motiv-supra-sport"},{"b":"Motiv","n":"Trident Shield","rg":2.49,"d":0.054,"id":0.017,"ct":"hybrid","cov":"Coercion HVH Reactive","core":"Turbulent","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-trident-shield"},{"b":"Motiv","n":"Trident Tempest","rg":2.52,"d":0.049,"id":0.013,"ct":"pearl","cov":"Infusion HV Pearl Reactive","core":"Sidewinder","ck":"asymmetric","fin":"4000 Grit LSS","slug":"motiv-trident-tempest"},{"b":"Motiv","n":"Ultimate Jackal","rg":2.47,"d":0.054,"id":0.015,"ct":"solid","cov":"Coercion HFS Reactive","core":"Predator V2","ck":"asymmetric","fin":"3000 Grit LSS","slug":"motiv-ultimate-jackal"},{"b":"Motiv","n":"Venom Hysteria","rg":2.48,"d":0.034,"id":null,"ct":"pearl","cov":"Propulsion MXV Pearl Reactive","core":"Gear","ck":"symmetric","fin":"5000 Grit LSS","slug":"motiv-venom-hysteria"},{"b":"Motiv","n":"Venom Shock","rg":2.48,"d":0.034,"id":null,"ct":"solid","cov":"Turmoil MFS Solid Reactive","core":"Gear","ck":"symmetric","fin":"4000 Grit LSS","slug":"motiv-venom-shock"},{"b":"Radical","n":"Deep Impact","rg":2.48,"d":0.052,"id":0.019,"ct":"hybrid","cov":"HK22C+ Hybrid","core":"Torpedo","ck":"asymmetric","fin":"500, 2000 Siaair Micro Pad","slug":"radical-deep-impact"},{"b":"Radical","n":"Evil Eye","rg":2.495,"d":0.046,"id":null,"ct":"solid","cov":"HK22C Solid","core":"Evil Eye","ck":"not listed","fin":"500, 1500 Siaair Micro Pad","slug":"radical-evil-eye"},{"b":"Radical","n":"Evil Eye Pearl","rg":2.495,"d":0.046,"id":null,"ct":"pearl","cov":"HK22C Pearl","core":"Evil Eye","ck":"not listed","fin":"500, 1000, 1500, Siaair / Factory Compound","slug":"radical-evil-eye-pearl"},{"b":"Radical","n":"Guru Oracle Pearl","rg":2.503,"d":0.044,"id":0.018,"ct":"pearl","cov":"HK22C+ Pearl","core":"Guru","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"radical-guru-oracle-pearl"},{"b":"Radical","n":"Intel Recon Hybrid","rg":2.483,"d":0.032,"id":null,"ct":"hybrid","cov":"HK22 Hybrid","core":"Modified Intel","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"radical-intel-recon-hybrid"},{"b":"Radical","n":"Intel Tour","rg":2.483,"d":0.032,"id":null,"ct":"solid","cov":"Hyper Control Solid","core":"Modified Intel","ck":"not listed","fin":"500, 1500 Siaair Micro Pad","slug":"radical-intel-tour"},{"b":"Radical","n":"No Doubt","rg":2.485,"d":0.051,"id":null,"ct":"pearl","cov":"HK22+ Pearl","core":"No Doubt","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"radical-no-doubt"},{"b":"Radical","n":"No Doubt Hybrid","rg":2.485,"d":0.051,"id":null,"ct":"hybrid","cov":"Advantage Plus Hybrid","core":"No Doubt","ck":"not listed","fin":"500, 1000, 3000 Siaair Micro Pad","slug":"radical-no-doubt-hybrid"},{"b":"Radical","n":"No Doubt Solid","rg":2.485,"d":0.051,"id":null,"ct":"solid","cov":"HK22C+ Solid","core":"No Doubt","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"radical-no-doubt-solid"},{"b":"Radical","n":"Outer Limits Black Hole","rg":2.499,"d":0.051,"id":0.014,"ct":"solid","cov":"HK22C Solid","core":"Outer Limits","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"radical-outer-limits-black-hole"},{"b":"Radical","n":"Revenge Pearl","rg":2.544,"d":0.036,"id":null,"ct":"pearl","cov":"HK22 Pearl","core":"Sneak Attack","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"radical-revenge-pearl"},{"b":"Radical","n":"Revenge Solid","rg":2.544,"d":0.036,"id":null,"ct":"solid","cov":"HK22 Solid","core":"Sneak Attack","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"radical-revenge-solid"},{"b":"Radical","n":"The Spy","rg":2.513,"d":0.053,"id":0.017,"ct":"plastic","cov":"Textured Polyester","core":"(DynamiCore)","ck":"asymmetric","fin":"500, 1000 Siaair / Factory Compound / Factory Polish","slug":"radical-the-spy"},{"b":"Radical","n":"Torpedo Direct Hit","rg":2.482,"d":0.054,"id":0.017,"ct":"pearl","cov":"Low Friction Reactive","core":"Torpedo","ck":"asymmetric","fin":"500, 1000, 2000 Siaair / Factory Compound / Factory Polish","slug":"radical-torpedo-direct-hit"},{"b":"Radical","n":"Vexed","rg":2.498,"d":0.036,"id":0.012,"ct":"solid","cov":"HK22C+ Solid","core":"Vexed","ck":"asymmetric","fin":"500, 1000, 3000 Siaair Micro Pad","slug":"radical-vexed"},{"b":"Radical","n":"Vexed Variant","rg":2.49,"d":0.045,"id":0.015,"ct":"solid","cov":"HK22C+ Solid","core":"Vexed Variant","ck":"asymmetric","fin":"500, 2000 Siaair Micro Pad","slug":"radical-vexed-variant"},{"b":"Roto Grip","n":"Cosmos","rg":2.69,"d":0.006,"id":null,"ct":"plastic","cov":"Clear Poly","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"roto-grip-cosmos"},{"b":"Roto Grip","n":"GREMLIN","rg":2.5,"d":0.058,"id":0.01,"ct":"pearl","cov":"V-R1 Pearl","core":"Rondure MaxD","ck":"asymmetric","fin":"Polished","slug":"roto-grip-gremlin"},{"b":"Roto Grip","n":"Gremlin Tour-X","rg":2.48,"d":0.034,"id":0.011,"ct":"hybrid","cov":"VR1 Hybrid","core":"Rondure TourX","ck":"asymmetric","fin":"4000 Grit","slug":"roto-grip-gremlin-tour-x"},{"b":"Roto Grip","n":"Hustle Earth","rg":2.53,"d":0.03,"id":null,"ct":"solid","cov":"VTC Solid","core":"Hustle","ck":"symmetric","fin":"2000 Grit","slug":"roto-grip-hustle-earth"},{"b":"Roto Grip","n":"Hustle Glow","rg":2.53,"d":0.03,"id":null,"ct":"pearl","cov":"VTC Pearl","core":"Hustle","ck":"symmetric","fin":"Polished","slug":"roto-grip-hustle-glow"},{"b":"Roto Grip","n":"Hustle M+M","rg":2.53,"d":0.03,"id":null,"ct":"pearl","cov":"VTC Pearl","core":"Hustle","ck":"symmetric","fin":"Reacta Gloss","slug":"roto-grip-hustle-m-plus-m"},{"b":"Roto Grip","n":"Hustle SOS","rg":2.53,"d":0.03,"id":null,"ct":"hybrid","cov":"VTC Hybrid","core":"Hustle","ck":"symmetric","fin":"4000 Grit","slug":"roto-grip-hustle-sos"},{"b":"Roto Grip","n":"Hustle VP","rg":2.53,"d":0.03,"id":null,"ct":"pearl","cov":"VTC Pearl","core":"Hustle","ck":"symmetric","fin":"Polished","slug":"roto-grip-hustle-vp"},{"b":"Roto Grip","n":"Hustle X-Ray","rg":2.53,"d":0.03,"id":null,"ct":"solid","cov":"VTC Solid","core":"Hustle","ck":"symmetric","fin":"4000 Grit","slug":"roto-grip-hustle-x-ray"},{"b":"Roto Grip","n":"Hustler Navy","rg":2.53,"d":0.03,"id":null,"ct":"urethane","cov":"SteadyTrax Solid Urethane","core":"Hustle Core","ck":"not listed","fin":"1000-grit Abralon","slug":"roto-grip-hustler-navy"},{"b":"Roto Grip","n":"hyped UP!","rg":2.5,"d":0.042,"id":null,"ct":"hybrid","cov":"VR1 Hybrid","core":"Hyped Up","ck":"symmetric","fin":"4000 Grit","slug":"roto-grip-hyped-up"},{"b":"Roto Grip","n":"Optimum Idol Glow","rg":2.47,"d":0.056,"id":null,"ct":"pearl","cov":"MicroTrax Pearl Reactive","core":"Ikon MD AI","ck":"symmetric","fin":"1500-grit Polished","slug":"roto-grip-optimum-idol-glow"},{"b":"Roto Grip","n":"Optimum Idol Solid","rg":2.47,"d":0.056,"id":null,"ct":"solid","cov":"XtremeTrax Solid Reactive","core":"Ikon MD AI","ck":"symmetric","fin":"2000-grit Abralon","slug":"roto-grip-optimum-idol-solid"},{"b":"Roto Grip","n":"Perfect Gem","rg":2.49,"d":0.057,"id":0.017,"ct":"solid","cov":"ER1 Solid","core":"Gem AI","ck":"asymmetric","fin":"2000 Grit","slug":"roto-grip-perfect-gem"},{"b":"Roto Grip","n":"RG JESTER CLEAR POLYESTER","rg":2.69,"d":0.006,"id":null,"ct":"plastic","cov":"Clear Poly","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"roto-grip-rg-jester-clear-polyester"},{"b":"Roto Grip","n":"ROCKSTAR","rg":2.48,"d":0.05,"id":null,"ct":"solid","cov":"Nanostar Solid","core":"Rocker AI","ck":"symmetric","fin":"2000 Grit","slug":"roto-grip-rockstar"},{"b":"Roto Grip","n":"ROCKSTAR AMPED","rg":2.48,"d":0.05,"id":null,"ct":"pearl","cov":"Nanostar Pearl","core":"Rocker AI","ck":"symmetric","fin":"Polished","slug":"roto-grip-rockstar-amped"},{"b":"Roto Grip","n":"RST HYPERDRIVE","rg":2.52,"d":0.055,"id":0.017,"ct":"solid","cov":"Microtrax Solid","core":"RST AI","ck":"asymmetric","fin":"2000 Grit","slug":"roto-grip-rst-hyperdrive"},{"b":"Roto Grip","n":"RST HYPERDRIVE PEARL","rg":2.52,"d":0.055,"id":0.017,"ct":"pearl","cov":"U-R1 Pearl","core":"RST AI","ck":"asymmetric","fin":"Polished","slug":"roto-grip-rst-hyperdrive-pearl"},{"b":"Roto Grip","n":"Rst X 3 Squad","rg":2.53,"d":0.053,"id":0.016,"ct":"solid","cov":"MicroTrax Solid Reactive","core":"RST Core (Roto Star Tour Core)","ck":"asymmetric","fin":"1500-grit Polished","slug":"roto-grip-rst-x-3-squad"},{"b":"Roto Grip","n":"Rst X-2 Pro","rg":2.53,"d":0.053,"id":0.016,"ct":"pearl","cov":"Hyper-Response Pearl Coverstock","core":"RST Core (Roto Star Tour Core)","ck":"asymmetric","fin":"1500-grit Polished","slug":"roto-grip-rst-x-2-pro"},{"b":"Roto Grip","n":"Rst X-4","rg":2.53,"d":0.053,"id":0.016,"ct":"pearl","cov":"MicroTrax Pearl Reactive","core":"RST Core (Roto Star Tour Core)","ck":"asymmetric","fin":"1500-grit Polished","slug":"roto-grip-rst-x-4"},{"b":"Roto Grip","n":"Rubicon Booster","rg":2.49,"d":0.052,"id":0.011,"ct":"pearl","cov":"XtremeTrax+ Pearl Reactive","core":"Rondure Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"roto-grip-rubicon-booster"},{"b":"Roto Grip","n":"Rubicon Gt","rg":2.49,"d":0.052,"id":0.011,"ct":"hybrid","cov":"MicroTrax Hybrid Reactive","core":"Rondure Core","ck":"asymmetric","fin":"2000-grit Abralon","slug":"roto-grip-rubicon-gt"},{"b":"Roto Grip","n":"Squad RG Clear Poly","rg":2.69,"d":0.036,"id":null,"ct":"plastic","cov":"Clear Polyester Coverstock","core":"Traditional 5-Piece Core (AKA - Pancake Core)","ck":"not listed","fin":"3500-grit Polished","slug":"roto-grip-squad-rg-clear-poly"},{"b":"Roto Grip","n":"Transform Pearl","rg":2.51,"d":0.051,"id":0.015,"ct":"pearl","cov":"Microtrax Pearl","core":"Morph Wing","ck":"asymmetric","fin":"Polished","slug":"roto-grip-transform-pearl"},{"b":"Roto Grip","n":"TRANSFORMER","rg":2.51,"d":0.051,"id":0.015,"ct":"solid","cov":"VR1 Solid","core":"Morph Wing","ck":"asymmetric","fin":"4000 Grit","slug":"roto-grip-transformer"},{"b":"Roto Grip","n":"Unit","rg":2.48,"d":0.045,"id":null,"ct":"solid","cov":"UR1 Solid","core":"Actuator","ck":"symmetric","fin":"4000 Grit","slug":"roto-grip-unit"},{"b":"Roto Grip","n":"Wicked Gremlin","rg":2.5,"d":0.058,"id":0.01,"ct":"solid","cov":"GR1 Solid","core":"Rondure MaxD","ck":"asymmetric","fin":"2000 Grit","slug":"roto-grip-wicked-gremlin"},{"b":"Roto Grip","n":"X Cell Tour","rg":2.5,"d":0.056,"id":0.019,"ct":"pearl","cov":"Hyper-Response Pearl Coverstock","core":"Nucleus AI","ck":"asymmetric","fin":"1500-grit Polished","slug":"roto-grip-x-cell-tour"},{"b":"Storm","n":"!Q Spear","rg":2.48,"d":0.031,"id":null,"ct":"pearl","cov":"R2S Pearl Reactive","core":"C3 A.I. Core","ck":"symmetric","fin":"","slug":"storm-iq-spear"},{"b":"Storm","n":"!Q TOUR 78/U","rg":2.49,"d":0.029,"id":null,"ct":"urethane","cov":"Controll 78 Urethane","core":"C3C","ck":"symmetric","fin":"500 Grit","slug":"storm-q-tour-78-u"},{"b":"Storm","n":"!Q TOUR A.I.","rg":2.48,"d":0.031,"id":null,"ct":"hybrid","cov":"R2S Hybrid","core":"C3C AI","ck":"symmetric","fin":"Polished","slug":"storm-q-tour-a-i"},{"b":"Storm","n":"!Q Tour Blue","rg":2.49,"d":0.029,"id":null,"ct":"solid","cov":"R2X Solid Reactive","core":"C3 Centripetal Control Core","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-iq-tour-blue"},{"b":"Storm","n":"!Q Tour Dark Green","rg":2.49,"d":0.029,"id":null,"ct":"pearl","cov":"Reactor XG Pearl Reactive","core":"C3 Centripetal Control Core","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-iq-tour-dark-green"},{"b":"Storm","n":"!Q TOUR EDITION","rg":2.49,"d":0.029,"id":null,"ct":"solid","cov":"R2S Solid","core":"C3C","ck":"symmetric","fin":"4000 Grit","slug":"storm-q-tour-edition"},{"b":"Storm","n":"!Q Tour Nano Purple","rg":2.49,"d":0.029,"id":null,"ct":"solid","cov":"Nano Solid Reactive","core":"C3 Centripetal Control Core","ck":"symmetric","fin":"3000-grit Abralon","slug":"storm-iq-tour-nano-purple"},{"b":"Storm","n":"!Q Tour Sapphire","rg":2.49,"d":0.029,"id":null,"ct":"pearl","cov":"R2S Pearl","core":"C3C","ck":"symmetric","fin":"Polished","slug":"storm-q-tour-sapphire"},{"b":"Storm","n":"Absolute Pearl","rg":2.48,"d":0.05,"id":0.021,"ct":"pearl","cov":"EXO Pearl Reactive","core":"Sentinel Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-absolute-pearl"},{"b":"Storm","n":"ALPHA CRUX","rg":2.48,"d":0.053,"id":0.018,"ct":"solid","cov":"GI26 Solid","core":"Catalyst AI","ck":"asymmetric","fin":"2000 Grit","slug":"storm-alpha-crux"},{"b":"Storm","n":"Bionic","rg":2.47,"d":0.05,"id":null,"ct":"hybrid","cov":"NRG Hybrid","core":"Torsion AI","ck":"symmetric","fin":"4000 Grit","slug":"storm-bionic"},{"b":"Storm","n":"Clear Storm Pink PWBA","rg":2.66,"d":0.018,"id":null,"ct":"plastic","cov":"Poly Clear","core":"Cube","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-clear-storm-pink-pwba"},{"b":"Storm","n":"CLEAR STORM TEAL","rg":2.66,"d":0.018,"id":null,"ct":"plastic","cov":"Clear Polyester","core":"Cube","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-clear-storm-teal"},{"b":"Storm","n":"Code Dynamic","rg":2.5,"d":0.058,"id":0.02,"ct":"pearl","cov":"R3S Pearl Reactive","core":"RAD4 Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-code-dynamic"},{"b":"Storm","n":"Code Impact","rg":2.5,"d":0.058,"id":0.02,"ct":"pearl","cov":"XT Shine Pearl Reactive","core":"RAD4 Core","ck":"asymmetric","fin":"Xtra Shine","slug":"storm-code-impact"},{"b":"Storm","n":"Code Supreme","rg":2.5,"d":0.058,"id":0.02,"ct":"pearl","cov":"EXO Pearl Reactive","core":"RAD4 Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-code-supreme"},{"b":"Storm","n":"Concept","rg":2.61,"d":0.02,"id":null,"ct":"pearl","cov":"ARC Pearl","core":"Radius","ck":"symmetric","fin":"1000 Grit","slug":"storm-concept"},{"b":"Storm","n":"Crucial Phaze","rg":2.48,"d":0.051,"id":null,"ct":"pearl","cov":"R3S Pearl Reactive","core":"Velocity Core","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-crucial-phaze"},{"b":"Storm","n":"Equinox Hybrid","rg":2.48,"d":0.054,"id":0.018,"ct":"hybrid","cov":"A2S Hybrid","core":"Solarion AI","ck":"asymmetric","fin":"Polished","slug":"storm-equinox-hybrid"},{"b":"Storm","n":"EQUINOX SOLID","rg":2.48,"d":0.054,"id":0.018,"ct":"solid","cov":"A2S Solid","core":"Solarion AI","ck":"asymmetric","fin":"2000 Grit","slug":"storm-equinox-solid"},{"b":"Storm","n":"Gate Ii","rg":2.49,"d":0.052,"id":0.019,"ct":"hybrid","cov":"R3S Hybrid Reactive","core":"Ignition Core Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-gate-ii"},{"b":"Storm","n":"Ghost Lock","rg":2.48,"d":0.054,"id":0.018,"ct":"solid","cov":"NRG-2 Solid Reactive","core":"RAD-X Core Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-ghost-lock"},{"b":"Storm","n":"Ghost Lock SE","rg":2.48,"d":0.054,"id":0.018,"ct":"solid","cov":"NeX Solid Reactive","core":"RAD-X Core Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-ghost-lock-se"},{"b":"Storm","n":"HY-ROAD","rg":2.57,"d":0.046,"id":null,"ct":"hybrid","cov":"R2S Hybrid","core":"Inverted Fe2","ck":"symmetric","fin":"Reacta Gloss","slug":"storm-hy-road"},{"b":"Storm","n":"Hy-Road 40","rg":2.57,"d":0.046,"id":null,"ct":"pearl","cov":"A1S Pearl Reactive","core":"Inverted Fe² Technology","ck":"symmetric","fin":"Power Edge","slug":"storm-hy-road-40"},{"b":"Storm","n":"Hy-Road Gold Pearl","rg":2.57,"d":0.046,"id":null,"ct":"pearl","cov":"R2X Nano Pearl Reactive","core":"Inverted Fe² Technology","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-hy-road-gold-pearl"},{"b":"Storm","n":"Hy-Road Wave","rg":2.57,"d":0.046,"id":null,"ct":"pearl","cov":"NRG Pearl Reactive","core":"Inverted Fe² Technology","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-hy-road-wave"},{"b":"Storm","n":"ICE STORM BLACK-WHITE-GOLD","rg":2.69,"d":0.006,"id":null,"ct":"plastic","cov":"Poly Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-ice-storm-black-white-gold"},{"b":"Storm","n":"ICE STORM OCEAN BLUE-WHITE","rg":2.69,"d":0.006,"id":null,"ct":"hybrid","cov":"Poly Hybrid","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-ice-storm-ocean-blue-white"},{"b":"Storm","n":"Ice Storm Teal-Silver-Graphite","rg":2.69,"d":0.006,"id":null,"ct":"plastic","cov":"Poly Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-ice-storm-teal-silver-graphite"},{"b":"Storm","n":"Iconic Code","rg":2.5,"d":0.058,"id":0.02,"ct":"pearl","cov":"NeX Pearl Reactive","core":"RAD4 Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-iconic-code"},{"b":"Storm","n":"IDENTITY","rg":2.51,"d":0.055,"id":0.012,"ct":"pearl","cov":"REX Pearl","core":"ID AI","ck":"asymmetric","fin":"Polished","slug":"storm-identity"},{"b":"Storm","n":"IDENTITY B/C/P","rg":2.51,"d":0.055,"id":0.011,"ct":"pearl","cov":"REX Pearl","core":"ID AI","ck":"asymmetric","fin":"Polished","slug":"storm-identity-b-c-p"},{"b":"Storm","n":"Incite X","rg":2.5,"d":0.053,"id":0.013,"ct":"hybrid","cov":"NRG-2 Hybrid Reactive","core":"Tensor Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-incite-x"},{"b":"Storm","n":"ION MAX","rg":2.47,"d":0.055,"id":0.014,"ct":"solid","cov":"NRG Solid","core":"Element Max AI","ck":"asymmetric","fin":"2000 Grit","slug":"storm-ion-max"},{"b":"Storm","n":"Ion Max 40","rg":2.47,"d":0.055,"id":0.014,"ct":"pearl","cov":"NRG Pearl","core":"Element Max AI","ck":"asymmetric","fin":"Polished","slug":"storm-ion-max-40"},{"b":"Storm","n":"Ion Max Pearl","rg":2.47,"d":0.055,"id":0.014,"ct":"pearl","cov":"NRG Pearl","core":"Element Max AI","ck":"asymmetric","fin":"Polished","slug":"storm-ion-max-pearl"},{"b":"Storm","n":"Ion Pro Pearl","rg":2.47,"d":0.035,"id":0.014,"ct":"pearl","cov":"NRG Pearl","core":"Element Tour AI","ck":"asymmetric","fin":"4000 Grit","slug":"storm-ion-pro-pearl"},{"b":"Storm","n":"ION PRO SOLID","rg":2.47,"d":0.035,"id":0.014,"ct":"solid","cov":"TX-16 Solid","core":"Element Tour AI","ck":"asymmetric","fin":"Polished","slug":"storm-ion-pro-solid"},{"b":"Storm","n":"LIGHTNING STORM CLEAR","rg":2.69,"d":0.006,"id":null,"ct":"plastic","cov":"Clear Polyester","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-lightning-storm-clear"},{"b":"Storm","n":"Lock It","rg":2.48,"d":0.054,"id":0.018,"ct":"solid","cov":"NRG Pro Solid Reactive","core":"RAD-X Core Core","ck":"asymmetric","fin":"2000-grit Abralon","slug":"storm-lock-it"},{"b":"Storm","n":"Marvel Maxx Black","rg":2.48,"d":0.05,"id":null,"ct":"solid","cov":"NRG Pro Solid Reactive","core":"Centripetal Core","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-marvel-maxx-black"},{"b":"Storm","n":"Marvel Maxx Pink","rg":2.48,"d":0.05,"id":null,"ct":"pearl","cov":"NRG Pearl Reactive","core":"Centripetal Core","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-marvel-maxx-pink"},{"b":"Storm","n":"Marvel U Nxt","rg":2.48,"d":0.05,"id":null,"ct":"urethane","cov":"Controll XL Solid Urethane","core":"Centripetal Core","ck":"symmetric","fin":"4K-Fast","slug":"storm-marvel-u-nxt"},{"b":"Storm","n":"Mega Lock","rg":2.48,"d":0.054,"id":0.018,"ct":"hybrid","cov":"NRG Hybrid Reactive","core":"RAD-X Core Core","ck":"asymmetric","fin":"3000-grit Abralon","slug":"storm-mega-lock"},{"b":"Storm","n":"Mix","rg":2.69,"d":0.006,"id":null,"ct":"urethane","cov":"U1S Pearl Urethane","core":"Traditional 3 piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-mix"},{"b":"Storm","n":"Mix Black-Silver","rg":2.69,"d":0.006,"id":null,"ct":"urethane","cov":"U1S Urethane Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-mix-black-silver"},{"b":"Storm","n":"Mix Black/Purple/Pink","rg":2.69,"d":0.006,"id":null,"ct":"urethane","cov":"U1S Urethane Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-mix-black-purple-pink"},{"b":"Storm","n":"Mix Lime/Royal/Custard","rg":2.69,"d":0.006,"id":null,"ct":"urethane","cov":"U1S Urethane Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-mix-lime-royal-custard"},{"b":"Storm","n":"MIX PLATINUM","rg":2.69,"d":0.006,"id":null,"ct":"urethane","cov":"U1S Urethane Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-mix-platinum"},{"b":"Storm","n":"Mix Purple/Blue/White","rg":2.69,"d":0.006,"id":null,"ct":"urethane","cov":"U1S Urethane Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-mix-purple-blue-white"},{"b":"Storm","n":"Mix Purple/Jade/Steel","rg":2.69,"d":0.006,"id":null,"ct":"urethane","cov":"U1S Urethane Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-mix-purple-jade-steel"},{"b":"Storm","n":"Mix Red/White/Navy","rg":2.69,"d":0.006,"id":null,"ct":"urethane","cov":"U1S Urethane Pearl","core":"3 Piece","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-mix-red-white-navy"},{"b":"Storm","n":"MONSOON","rg":2.53,"d":0.042,"id":null,"ct":"solid","cov":"Reactor Solid","core":"Atmos AI","ck":"symmetric","fin":"2000 Grit","slug":"storm-monsoon"},{"b":"Storm","n":"NEXT FACTOR","rg":2.56,"d":0.051,"id":0.017,"ct":"pearl","cov":"R3S Pearl","core":"RAD-TQ","ck":"asymmetric","fin":"Polished","slug":"storm-next-factor"},{"b":"Storm","n":"Night Road Se","rg":2.57,"d":0.046,"id":null,"ct":"pearl","cov":"R2S Pearl Reactive","core":"Inverted Fe² Technology","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-night-road-se"},{"b":"Storm","n":"Phaze Crimson","rg":2.47,"d":0.053,"id":null,"ct":"pearl","cov":"NeX Pearl Reactive","core":"Velocity A.I. Core","ck":"symmetric","fin":"2000-grit Abralon","slug":"storm-phaze-crimson"},{"b":"Storm","n":"Phaze Flow","rg":2.48,"d":0.051,"id":null,"ct":"solid","cov":"GI-18 Solid Reactive","core":"Velocity Core","ck":"symmetric","fin":"3000-grit Abralon","slug":"storm-phaze-flow"},{"b":"Storm","n":"PHAZE II","rg":2.48,"d":0.051,"id":null,"ct":"solid","cov":"TX-16 Solid","core":"Velocity","ck":"symmetric","fin":"3000 Grit","slug":"storm-phaze-ii"},{"b":"Storm","n":"PHAZE II PEARL","rg":2.48,"d":0.051,"id":null,"ct":"pearl","cov":"TX-25 Pearl","core":"Velocity","ck":"symmetric","fin":"Polished","slug":"storm-phaze-ii-pearl"},{"b":"Storm","n":"Physix Blackout","rg":2.47,"d":0.055,"id":0.018,"ct":"pearl","cov":"NeX Pearl Reactive","core":"Atomic A.I. Core","ck":"asymmetric","fin":"2000-grit Abralon","slug":"storm-physix-blackout"},{"b":"Storm","n":"PITCH BLACK","rg":2.57,"d":0.022,"id":null,"ct":"urethane","cov":"Controll Urethane","core":"Capacitor","ck":"symmetric","fin":"1000 Grit","slug":"storm-pitch-black"},{"b":"Storm","n":"Real Absolute","rg":2.48,"d":0.05,"id":0.021,"ct":"pearl","cov":"NRG-2 Pearl Reactive","core":"Sentinel Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-real-absolute"},{"b":"Storm","n":"ROCKET A.I.","rg":2.53,"d":0.048,"id":null,"ct":"pearl","cov":"A1S Pearl","core":"Booster AI","ck":"symmetric","fin":"Polished","slug":"storm-rocket-a-i"},{"b":"Storm","n":"Shadow Lock","rg":2.48,"d":0.054,"id":0.018,"ct":"pearl","cov":"R2S Pearl Reactive","core":"RAD-X Core Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-shadow-lock"},{"b":"Storm","n":"Shadow Lock Red","rg":2.48,"d":0.054,"id":0.018,"ct":"pearl","cov":"R2S Pro Pearl Reactive","core":"RAD-X Core Core","ck":"asymmetric","fin":"Reacta Gloss","slug":"storm-shadow-lock-red"},{"b":"Storm","n":"Solid Lock","rg":2.48,"d":0.054,"id":0.018,"ct":"solid","cov":"NeX Solid Reactive","core":"RAD-X Core Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-solid-lock"},{"b":"Storm","n":"Star Road","rg":2.57,"d":0.046,"id":null,"ct":"solid","cov":"NRG Solid Reactive","core":"Inverted Fe² Technology","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-star-road"},{"b":"Storm","n":"Stellar Parallax","rg":2.52,"d":0.054,"id":0.019,"ct":"pearl","cov":"R2S Nano Pearl Reactive","core":"Aeroflo Core Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-stellar-parallax"},{"b":"Storm","n":"Storm Norm Duke Clear","rg":2.66,"d":0.018,"id":null,"ct":"plastic","cov":"Poly Clear","core":"Cube","ck":"symmetric","fin":"3500 Grit Polished","slug":"storm-storm-norm-duke-clear"},{"b":"Storm","n":"Super Lock","rg":2.48,"d":0.054,"id":0.018,"ct":"pearl","cov":"NeX Pearl Reactive","core":"RAD-X Core Core","ck":"asymmetric","fin":"1500-grit Polished","slug":"storm-super-lock"},{"b":"Storm","n":"Tropical Surge Black-Cherry","rg":2.58,"d":0.024,"id":null,"ct":"hybrid","cov":"Reactor Hybrid","core":"Surge Core","ck":"symmetric","fin":"1500 Grit Polished","slug":"storm-tropical-surge-black-cherry"},{"b":"Storm","n":"Tropical Surge Black/Blue/Pink","rg":2.58,"d":0.024,"id":null,"ct":"solid","cov":"Reactor Solid Reactive","core":"Surge Core","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-tropical-surge-black-blue-pink"},{"b":"Storm","n":"Tropical Surge Emerald/Charcoal","rg":2.58,"d":0.024,"id":null,"ct":"pearl","cov":"Reactor Pearl","core":"Surge Core","ck":"symmetric","fin":"1500 Grit Polished","slug":"storm-tropical-surge-emerald-charcoal"},{"b":"Storm","n":"Tropical Surge Gold-Bronze-Medallion","rg":2.58,"d":0.024,"id":null,"ct":"pearl","cov":"Reactor Pearl","core":"Surge Core","ck":"symmetric","fin":"Polished","slug":"storm-tropical-surge-gold-bronze-medallion"},{"b":"Storm","n":"Tropical Surge Kiwi-Apple-Avocado","rg":2.58,"d":0.024,"id":null,"ct":"pearl","cov":"Reactor Pearl","core":"Surge Core","ck":"symmetric","fin":"Polished","slug":"storm-tropical-surge-kiwi-apple-avocado"},{"b":"Storm","n":"Tropical Surge Midnight","rg":2.58,"d":0.024,"id":null,"ct":"pearl","cov":"Reactor Pearl Reactive","core":"Surge Core","ck":"symmetric","fin":"Reata Gloss","slug":"storm-tropical-surge-midnight"},{"b":"Storm","n":"Tropical Surge Pink-Purple","rg":2.58,"d":0.024,"id":null,"ct":"pearl","cov":"Reactor Pearl","core":"Surge Core","ck":"symmetric","fin":"1500 Grit Polished","slug":"storm-tropical-surge-pink-purple"},{"b":"Storm","n":"Tropical Surge Purple/Navy","rg":2.58,"d":0.024,"id":null,"ct":"solid","cov":"Reactor Solid Reactive","core":"Surge Core","ck":"symmetric","fin":"2000-grit Abralon","slug":"storm-tropical-surge-purple-navy"},{"b":"Storm","n":"Tropical Surge Red/White/Purple","rg":2.58,"d":0.024,"id":null,"ct":"pearl","cov":"Reactor Pearl Reactive","core":"Surge Core","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-tropical-surge-red-white-purple"},{"b":"Storm","n":"Tropical Surge Silver/Purple","rg":2.58,"d":0.024,"id":null,"ct":"pearl","cov":"Reactor Pearl Reactive","core":"Surge Core","ck":"symmetric","fin":"Power Edge","slug":"storm-tropical-surge-silver-purple"},{"b":"Storm","n":"Tropical Surge Teal-Blue","rg":2.58,"d":0.024,"id":null,"ct":"pearl","cov":"Reactor Pearl","core":"Surge Core","ck":"symmetric","fin":"1500 Grit Polished","slug":"storm-tropical-surge-teal-blue"},{"b":"Storm","n":"Tropical Surge-Black/Gold","rg":2.57,"d":0.009,"id":null,"ct":"pearl","cov":"Reactor Pearl Reactive","core":"Surge Core","ck":"symmetric","fin":"1500-grit Polished","slug":"storm-tropical-surge-black-gold"},{"b":"Storm","n":"TYPHOON","rg":2.53,"d":0.042,"id":null,"ct":"pearl","cov":"Reactor Pearl","core":"Atmos AI","ck":"symmetric","fin":"Polished","slug":"storm-typhoon"},{"b":"Storm","n":"XOBC Marvel Pearl","rg":2.48,"d":0.05,"id":null,"ct":"pearl","cov":"R2X Pearl Reactive","core":"Centripetal Core","ck":"symmetric","fin":"Power Edge","slug":"storm-xobc-marvel-pearl"},{"b":"Storm","n":"Zero Parallax","rg":2.52,"d":0.054,"id":0.019,"ct":"hybrid","cov":"NRG Hybrid Reactive","core":"Aeroflo Core Core","ck":"asymmetric","fin":"3000-grit Abralon","slug":"storm-zero-parallax"},{"b":"Track","n":"Blazing Heat","rg":2.5,"d":0.038,"id":null,"ct":"pearl","cov":"Delayed Response Pearl (HK22)","core":"Modified Tri-Core","ck":"symmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"track-blazing-heat"},{"b":"Track","n":"Kinetic Sapphire Ice","rg":2.48,"d":0.04,"id":0.006,"ct":"pearl","cov":"Prime Response Pearl (HK22)","core":"Shuttle","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"track-kinetic-sapphire-ice"},{"b":"Track","n":"Paragon Fire","rg":2.486,"d":0.056,"id":0.015,"ct":"solid","cov":"Prime Response Solid (HK22C²)","core":"I-Core 3.0","ck":"asymmetric","fin":"500, 2000 Siaair Micro Pad","slug":"track-paragon-fire"},{"b":"Track","n":"Stealth Mode Hybrid","rg":2.482,"d":0.056,"id":null,"ct":"hybrid","cov":"Super Response Hybrid (HK22C)","core":"Stealth","ck":"not listed","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"track-stealth-mode-hybrid"},{"b":"Track","n":"Synthesis Prime","rg":2.48,"d":0.053,"id":0.02,"ct":"pearl","cov":"Prime Response Pearl (HK22C²)","core":"I-Core Gen4","ck":"asymmetric","fin":"500, 1500, 3000 Siaair Micro Pad","slug":"track-synthesis-prime"},{"b":"Track","n":"Theorem Delta","rg":2.473,"d":0.046,"id":0.017,"ct":"hybrid","cov":"Super Response Hybrid (HK22)","core":"MC2 Asym","ck":"asymmetric","fin":"500, 1000, 1500 Siaair / Factory Compound","slug":"track-theorem-delta"}];
+var SP_CATALOG_NOTE = "Ball specs: published manufacturer data compiled via CarryDown (carrydown.com), as of Dec 24, 2026; 15 lb values. Columbia 300 was retired by Brunswick, so it has no current-production balls. Balls without published RG/diff are omitted; use Custom ball.";
+
+/* Surface grit -> reaction. Lower grit = earlier read, smoother, more energy used. */
+var SP_SURFACES2 = {
+  "500":    { label: "500 grit", read: -5.0, hook: 1.10, sharp: 0.72, burn: 1.38, why: "Very dull: grabs the lane early, reads soonest, smoothest arc, uses the most energy. Best in heavy oil." },
+  "1000":   { label: "1000 grit", read: -3.0, hook: 1.06, sharp: 0.84, burn: 1.20, why: "Dull: earlier read and a smooth, controllable shape. Good for heavier oil or when the ball is sliding too far." },
+  "1500":   { label: "1500 grit", read: -1.8, hook: 1.03, sharp: 0.90, burn: 1.12, why: "Medium-dull: a touch earlier than 2000 with a controlled arc." },
+  "2000":   { label: "2000 grit", read: -0.5, hook: 1.00, sharp: 0.96, burn: 1.05, why: "Middle of the road: balanced length and backend. A common benchmark surface." },
+  "2000a":  { label: "2000 Abralon", read: 0.2, hook: 1.00, sharp: 1.00, burn: 1.00, why: "Abralon pads cut a bit smoother/shinier than sandpaper of the same grit, so slightly more length than 2000 sandpaper." },
+  "3000":   { label: "3000 grit", read: 1.5, hook: 0.98, sharp: 1.08, burn: 0.95, why: "Medium-shiny: a little more length, slightly stronger move off the spot." },
+  "4000":   { label: "4000 grit", read: 3.0, hook: 0.97, sharp: 1.20, burn: 0.88, why: "Shiny: more length through the fronts, stronger and sharper backend." },
+  "polish": { label: "Polished", read: 5.5, hook: 0.98, sharp: 1.42, burn: 0.78, why: "Polished: skids farthest, saves energy, then makes the sharpest directional change. Watch for over/under on flat sport shots." }
+};
+function spFactorySurface(fin){
+  var f = (fin || "").toLowerCase();
+  if (!f) return { key: "2000", label: "Factory (not listed, treated as 2000)" };
+  if (/polish|gloss/.test(f) && !/compound/.test(f)) return { key: "polish", label: "Factory: " + fin };
+  if (/5000|5500|6000|4000/.test(f)) return { key: "4000", label: "Factory: " + fin };
+  if (/3000|3500/.test(f)) return { key: "3000", label: "Factory: " + fin };
+  if (/2000/.test(f)) return { key: /abralon|siaair/.test(f) ? "2000a" : "2000", label: "Factory: " + fin };
+  if (/1500/.test(f)) return { key: "1500", label: "Factory: " + fin };
+  if (/1000/.test(f)) return { key: "1000", label: "Factory: " + fin };
+  if (/500/.test(f)) return { key: "1000", label: "Factory: " + fin };
+  return { key: "2000", label: "Factory: " + fin };
+}
+var SP_COVER2 = {
+  solid:    { label: "Solid reactive", read: -2.0, hook: 1.06, sharp: 0.86, burn: 1.12 },
+  hybrid:   { label: "Hybrid reactive", read: 1.0, hook: 1.02, sharp: 1.12, burn: 0.98 },
+  pearl:    { label: "Pearl reactive", read: 3.5, hook: 1.00, sharp: 1.38, burn: 0.86 },
+  reactive: { label: "Reactive (type not listed)", read: 0.5, hook: 1.01, sharp: 1.06, burn: 1.0 },
+  urethane: { label: "Urethane", read: -6.0, hook: 0.84, sharp: 0.70, burn: 1.32 },
+  plastic:  { label: "Plastic / polyester", read: 6.0, hook: 0.30, sharp: 1.2, burn: 0.6 }
+};
+/* Layout heuristic.
+   Pin-to-PAP: flare (and hook potential) peaks around 4.5"; very short or very long pin distances reduce flare.
+   Drilling angle (dual angle): low angles (20-40) = earlier, smoother; high angles (60-80) = more length, sharper backend.
+   VAL angle (dual angle): lower VAL = more length, sharper; higher VAL = earlier, smoother.
+   2LS (two-handers, no thumb hole): pin-to-PAP sets overall strength; pin buffer sets length vs. continuation. */
+function spLayoutFactors(L){
+  var pin = spClamp(+L.pin || 4.5, 0.5, 7);
+  var flare = Math.max(0.55, 1 - Math.pow((pin - 4.5) / 4.2, 2));
+  var out = { hook: 0.80 + 0.20 * flare / 1.0, read: 0, sharp: 1, label: "" };
+  if (L.system === "2ls"){
+    var buf = spClamp(+L.buffer || 3.5, 0, 7);
+    out.read += (buf - 3.5) * 0.9;
+    out.sharp *= 1 + (buf - 3.5) * 0.05;
+    out.hook *= 1 - Math.max(0, buf - 5) * 0.03;
+    out.label = "2LS " + pin.toFixed(2).replace(/0$/, "") + "\" pin-to-PAP, " + buf.toFixed(1) + "\" pin buffer";
+  } else {
+    var da = spClamp(+L.drill || 45, 10, 90), val = spClamp(+L.val || 35, 0, 90);
+    out.read += (da - 45) * 0.085 - (val - 35) * 0.05;
+    out.sharp *= (1 + (da - 45) * 0.0055) * (1 - (val - 35) * 0.003);
+    out.label = da + "\u00b0 x " + pin.toFixed(1) + "\" x " + val + "\u00b0";
+  }
+  out.sharp = spClamp(out.sharp, 0.7, 1.45);
+  return out;
+}
+function spBallById(id){ for (var i = 0; i < SP_BALLS.length; i++) if (SP_BALLS[i].slug === id) return SP_BALLS[i]; return null; }
+
 function spSimulate(inp){
   var P = SP_PATTERNS[inp.pattern] || SP_PATTERNS.team;
-  var C = SP_COVERS[inp.cover] || SP_COVERS.sym;
-  var S = SP_SURFACES[inp.surface] || SP_SURFACES["2000"];
-  var Y = SP_LAYOUTS[inp.layout] || SP_LAYOUTS.benchmark;
+  var ball = inp.ball || { rg: 2.48, d: 0.051, id: null, ct: "solid", ck: "symmetric", fin: "" };
+  var C = SP_COVER2[ball.ct] || SP_COVER2.solid;
+  var surfKey = inp.surface, factoryInfo = null;
+  if (surfKey === "factory"){ factoryInfo = spFactorySurface(ball.fin); surfKey = factoryInfo.key; }
+  var S = SP_SURFACES2[surfKey] || SP_SURFACES2["2000"];
+  var Y = inp.layoutSpec ? spLayoutFactors(inp.layoutSpec) : spLayoutFactors({ system: "2ls", pin: 4.5, buffer: 3.5 });
+  // core numbers: lower RG = earlier rev-up; higher differential = more flare/hook; intermediate diff = asymmetric continuation
+  var rgAdj = spClamp((2.50 - (+ball.rg || 2.50)) * 45, -4, 4);
+  var diffAdj = spClamp(1 + ((+ball.d || 0.045) - 0.045) * 7, 0.75, 1.2);
+  var asym = ball.ck === "asymmetric" || (+ball.id || 0) > 0;
+  var idAdj = asym ? 1 + Math.min(+ball.id || 0.012, 0.025) * 4 : 1;
   var A = SP_AXIS[inp.axis] || SP_AXIS.medium;
   var speed = +inp.speed, rpm = +inp.rpm, start = +inp.start, target = +inp.target;
   var err = inp.err || 0;
 
   // 1. where the hook phase begins (feet)
-  var hookStart = 0.80 * P.length + C.read + S.read + Y.read + A.read + (speed - 17) * 2.0 - (rpm - 450) / 50 * 1.6 + (P.sport ? 0 : -2.0);
+  var hookStart = 0.80 * P.length + C.read + S.read + Y.read + A.read + rgAdj + (asym ? 0.6 : 0) + (speed - 17) * 2.0 - (rpm - 450) / 50 * 1.6 + (P.sport ? 0 : -2.0);
   hookStart = spClamp(hookStart, 11, P.length + 2);
 
   // 2. total hook (boards) from hook start to the pins
   var revSpeed = Math.pow(rpm / 450, 1.0) * Math.pow(17 / speed, 1.15);
-  var totalHook = 19.5 * C.hook * S.hook * Y.hook * A.hook * revSpeed;
+  var totalHook = 15.6 * C.hook * S.hook * Y.hook * A.hook * revSpeed * diffAdj * idAdj;
   if (!P.sport) totalHook *= 1.12;
 
   // 3. shape: higher exponent = more of the turn happens late (angular backend)
-  var sharp = C.sharp * S.sharp * Y.sharp * A.sharp;
+  var sharp = C.sharp * S.sharp * Y.sharp * A.sharp * (asym ? 1.06 : 1);
   var expo = spClamp(1.7 * sharp + (speed - 17) * 0.06, 0.9, 3.2);
 
   // 4. launch line toward the target arrow, plus release-timing drift
@@ -839,6 +1052,25 @@ function spSimulate(inp){
     }
   }
 
+  // optional breakpoint override: bend the path so it passes through the chosen breakpoint board/distance
+  var natural = null;
+  if (inp.bpBoard && inp.bpDist){
+    var tb = +inp.bpBoard, td = spClamp(+inp.bpDist, 20, 56);
+    var bi = 0, bm = Infinity;
+    for (var q = 0; q < pts.length; q++){ if (pts[q][0] >= 10 && pts[q][1] < bm - 1e-9){ bm = pts[q][1]; bi = q; } }
+    natural = { board: pts[bi][1], dist: pts[bi][0] };
+    var atTd = pts[Math.min(pts.length - 1, Math.round(td / dx))][1];
+    var shift = tb - atTd;
+    var rampStart = Math.min(hookStart, td - 8);
+    for (var w = 0; w < pts.length; w++){
+      var wx = pts[w][0];
+      if (wx <= rampStart) continue;
+      var u = wx <= td ? (wx - rampStart) / (td - rampStart) : 1;
+      u = u * u * (3 - 2 * u);
+      pts[w][1] += shift * u;
+    }
+  }
+
   // breakpoint: furthest right (lowest board) point after 10 ft
   var bpIdx = 0, minB = Infinity;
   for (var j = 0; j < pts.length; j++){
@@ -849,7 +1081,7 @@ function spSimulate(inp){
 
   var entry = pts[pts.length - 1][1];
   var back = pts[pts.length - 1 - Math.round(6 / dx)];
-  var entryAngle = Math.atan(((entry - back[1]) * 1.0555 / 12) / 6) * 180 / Math.PI;
+  var entryAngle = Math.atan(((entry - back[1]) * 1.0555 / 12) / 6) * 1.45 * 180 / Math.PI;
 
   // energy: friction met along the path, weighted by cover/surface burn
   var frictionSum = 0;
@@ -859,7 +1091,7 @@ function spSimulate(inp){
   }
   var early = spClamp((0.64 * P.length - hookStart) / 10, -1, 1.5);
   var energy = 92 - (frictionSum - 25) * 1.6 * C.burn * S.burn - early * 9 * C.burn * S.burn - (rpm - 450) / 50 * 1.8 + (speed - 17) * 3.5;
-  if (C === SP_COVERS.urethane) energy -= 4;
+  if (C === SP_COVER2.urethane) energy -= 4;
   energy = spClamp(energy, 5, 100);
 
   var rollStart = hookStart + hookLen * Math.pow(0.8, 1 / expo);
@@ -867,7 +1099,9 @@ function spSimulate(inp){
   var hookFt = Math.max(0, Math.min(rollStart, 60) - hookStart);
   var rollFt = Math.max(0, 60 - Math.max(rollStart, hookStart));
 
-  return { P: P, pts: pts, bpBoard: bpBoard, bpDist: bpDist, entry: entry, entryAngle: entryAngle, energy: energy,
+  var b40 = pts[Math.min(pts.length - 1, Math.round(40 / dx))][1];
+  var bArrows = pts[Math.min(pts.length - 1, Math.round(15 / dx))][1];
+  return { natural: natural, b40: b40, bArrows: bArrows, ball: ball, surfKey: surfKey, factoryInfo: factoryInfo, P: P, pts: pts, bpBoard: bpBoard, bpDist: bpDist, entry: entry, entryAngle: entryAngle, energy: energy,
     hookStart: hookStart, rollStart: rollStart, skidFt: skidFt, hookFt: hookFt, rollFt: rollFt, rule31: P.length - 31,
     totalHook: totalHook, expo: expo, C: C, S: S, Y: Y, A: A, inp: inp };
 }
@@ -891,6 +1125,12 @@ function spOutcome(r, rng){
   return { key: "slightLight", label: en < 45 ? "Slightly light and lazy: 10-pin or bucket" : "Slightly light: 10-pin or 7-10 territory", pins: 8 + Math.floor(rng() * 2), strike: false };
 }
 
+function spStrikeChance(r){
+  var e = Math.exp(-Math.pow((r.entry - 17.5) / 1.7, 2));
+  var a = r.entryAngle < 2.5 ? 0.6 : (r.entryAngle <= 6.6 ? 1 : Math.max(0.45, 1 - (r.entryAngle - 6.6) * 0.15));
+  var en = r.energy >= 52 ? 1 : Math.max(0.25, r.energy / 52);
+  return Math.round(spClamp(78 * e * a * en, 1, 80));
+}
 function spCoach(r, outcome){
   var tips = [];
   var P = r.P;
@@ -907,13 +1147,13 @@ function spCoach(r, outcome){
     tips.push("Close to the pocket: make a small move (1 board with your feet or half a board with your eyes) and keep release timing consistent.");
   }
   if (P.sport){
-    if (r.S.sharp >= 1.2 || r.C === SP_COVERS.pearl) tips.push("Clean, angular setups on this flat " + P.ratio.toFixed(2) + ":1 sport shot raise over/under risk: a miss left holds or washes, a miss right into the dry snaps high.");
+    if (r.S.sharp >= 1.2 || r.C === SP_COVER2.pearl) tips.push("Clean, angular setups on this flat " + P.ratio.toFixed(2) + ":1 sport shot raise over/under risk: a miss left holds or washes, a miss right into the dry snaps high.");
     if (r.bpDist > P.length - 2) tips.push("Breakpoint is near or past the end of the pattern (" + P.length + " ft), so expect a sharper backend.");
     tips.push("As the squad transitions, expect to move left, add surface, or switch to a smoother ball to keep the breakpoint controlled.");
   } else {
     tips.push("On the LaneGlo league house shot, dry boards outside give free hook and the heavy middle holds misses, so miss room is much bigger than on the South Point sport shots.");
   }
-  if (r.C === SP_COVERS.urethane && r.energy < 55) tips.push("Urethane reads early and can lose energy: keep speed up and avoid getting into the dry too soon.");
+  if (r.C === SP_COVER2.urethane && r.energy < 55) tips.push("Urethane reads early and can lose energy: keep speed up and avoid getting into the dry too soon.");
   return tips;
 }
 
@@ -962,7 +1202,7 @@ function spCoach(r, outcome){
       var n = 70 + Math.floor(Math.random()*30);
       for (var i = 0; i < n; i++){
         var a = Math.random()*Math.PI*2, sp = 1.5 + Math.random()*4.5;
-        parts.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:1, decay:0.008 + Math.random()*0.012, c:COLORS[Math.floor(Math.random()*COLORS.length)], r:1.4 + Math.random()*1.8 });
+        parts.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:1, decay:0.005 + Math.random()*0.006, c:COLORS[Math.floor(Math.random()*COLORS.length)], r:1.4 + Math.random()*1.8 });
       }
     }
     function fxLoop(){
@@ -982,7 +1222,7 @@ function spCoach(r, outcome){
       sizeFx();
       var W = innerWidth, H = innerHeight;
       [[0.2,0.25],[0.8,0.22],[0.5,0.15],[0.3,0.45],[0.72,0.42],[0.5,0.35]].forEach(function(s, i){
-        setTimeout(function(){ burst(W*s[0], H*s[1]); if (!fxRun){ fxRun = true; fxLoop(); } }, reduce ? 0 : i*260);
+        setTimeout(function(){ burst(W*s[0], H*s[1]); if (!fxRun){ fxRun = true; fxLoop(); } }, reduce ? 0 : i*300);
       });
       if (!fxRun){ fxRun = true; fxLoop(); }
     }
@@ -996,7 +1236,7 @@ function spCoach(r, outcome){
     function boardX(b){ return LANE_R - (b - 0.5) * (LANE_R - LANE_L) / 39; }
 
     var $ = function(id){ return document.getElementById(id); };
-    var patternSel = $("eggPattern"), coverSel = $("eggCover"), surfaceSel = $("eggSurface"), layoutSel = $("eggLayout");
+    var patternSel = $("eggPattern"), surfaceSel = $("eggSurface");
     var speedIn = $("eggSpeed"), rpmIn = $("eggRpm"), axisSel = $("eggAxis"), oilToggle = $("eggOil");
     var boardIn = $("eggBoard"), targetIn = $("eggTarget");
     var throwBtn = $("eggThrow"), statusEl = $("eggStatus"), needle = $("eggNeedle");
@@ -1007,13 +1247,109 @@ function spCoach(r, outcome){
     var phase = "aim", ball = null, preview = null, result = null, pins = [], spin = 0;
     var lastTs = 0;
 
-    function inputs(err){
-      return { pattern: patternSel.value, cover: coverSel.value, surface: surfaceSel.value, layout: layoutSel.value,
-        axis: axisSel.value, speed: +speedIn.value, rpm: +rpmIn.value, start: +boardIn.value, target: +targetIn.value, err: err || 0 };
+
+    /* ----- ball catalog picker, layouts, compare ----- */
+    var surfaceSelB = $("eggSurfaceB"), compareToggle = $("eggCompare"), bpUse = $("eggBpUse");
+    var bpBoardIn = $("eggBpBoard"), bpDistIn = $("eggBpDist");
+    var LAY_PRESETS = {
+      "2ls":  { early: { pin: 3.5, buffer: 2 }, benchmark: { pin: 4.5, buffer: 3.5 }, skidflip: { pin: 5.5, buffer: 5.5 } },
+      "dual": { early: { pin: 4, drill: 30, val: 50 }, benchmark: { pin: 4.5, drill: 45, val: 35 }, skidflip: { pin: 5.5, drill: 70, val: 20 } }
+    };
+    function esc2(t){ return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function fillBallSelect(sfx, query){
+      var sel = $("eggBall" + sfx), prev = sel.value;
+      var q = (query || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var groups = {}, n = 0;
+      SP_BALLS.forEach(function(b){
+        var hay = (b.b + " " + b.n + " " + b.cov + " " + b.ct + " " + b.core + " " + b.ck).toLowerCase();
+        for (var i = 0; i < q.length; i++) if (hay.indexOf(q[i]) === -1) return;
+        (groups[b.b] = groups[b.b] || []).push(b); n++;
+      });
+      var html = "<option value='__custom'>Custom ball (enter specs)</option>";
+      Object.keys(groups).forEach(function(br){
+        html += "<optgroup label='" + esc2(br) + " (" + groups[br].length + ")'>";
+        groups[br].forEach(function(b){ html += "<option value='" + esc2(b.slug) + "'>" + esc2(b.b + " " + b.n) + "</option>"; });
+        html += "</optgroup>";
+      });
+      sel.innerHTML = html;
+      var want = prev || (sfx ? "storm-phaze-ii-pearl" : "storm-phaze-ii");
+      if ([].some.call(sel.options, function(o){ return o.value === want; })) sel.value = want;
+      else if (sel.options.length > 1 && q.length) sel.selectedIndex = 1;
+      return n;
     }
+    function selectedBall(sfx){
+      var sel = $("eggBall" + sfx);
+      if (sel.value === "__custom"){
+        var idf = +$("eggCId" + sfx).value || 0;
+        return { custom: true, b: "Custom", n: "Custom ball", rg: +$("eggCRg" + sfx).value || 2.48, d: +$("eggCDiff" + sfx).value || 0.05,
+          id: idf || null, ct: $("eggCCover" + sfx).value, ck: $("eggCCore" + sfx).value, fin: $("eggCFin" + sfx).value, cov: "custom", core: "custom" };
+      }
+      return spBallById(sel.value) || spBallById("storm-phaze-ii") || SP_BALLS[0];
+    }
+    function layoutSpec(sfx){
+      return { system: $("eggLaySys" + sfx).value, pin: +$("eggPin" + sfx).value, buffer: +$("eggBuf" + sfx).value,
+        drill: +$("eggDrill" + sfx).value, val: +$("eggVal" + sfx).value };
+    }
+    function renderBallInfo(sfx){
+      var b = selectedBall(sfx);
+      $("eggCustom" + sfx).hidden = !b.custom;
+      var ctName = (SP_COVER2[b.ct] || {}).label || b.ct;
+      var surf = $("eggSurface" + sfx).value;
+      var fs = spFactorySurface(b.fin);
+      var h;
+      if (b.custom) h = "<b>Custom ball</b> · RG " + b.rg + " · Diff " + b.d + " · Int. diff " + (b.id || "—") + " · " + esc2(ctName) + " · " + esc2(b.ck);
+      else h = "<b>" + esc2(b.b + " " + b.n) + "</b> · RG <b>" + b.rg.toFixed(2) + "</b> · Diff <b>" + b.d.toFixed(3) + "</b> · Int. diff <b>" + (b.id ? b.id.toFixed(3) : "—") + "</b><br>" +
+        "Cover: " + esc2(b.cov) + " (" + esc2(ctName) + ") · Core: " + esc2(b.core) + " (" + esc2(b.ck) + ")<br>Factory finish: " + esc2(b.fin || "not listed");
+      if (surf === "factory") h += "<br>Using factory finish → " + esc2((SP_SURFACES2[fs.key] || {}).label || fs.key);
+      $("eggBallInfo" + sfx).innerHTML = h;
+      var sys = $("eggLaySys" + sfx).value;
+      $("eggBufWrap" + sfx).hidden = sys !== "2ls";
+      $("eggDrillWrap" + sfx).hidden = sys !== "dual";
+      $("eggValWrap" + sfx).hidden = sys !== "dual";
+      $("eggPinOut" + sfx).textContent = (+$("eggPin" + sfx).value).toFixed(2).replace(/0$/, "");
+      $("eggBufOut" + sfx).textContent = (+$("eggBuf" + sfx).value).toFixed(2).replace(/0$/, "");
+      $("eggDrillOut" + sfx).textContent = $("eggDrill" + sfx).value;
+      $("eggValOut" + sfx).textContent = $("eggVal" + sfx).value;
+    }
+    function applyPreset(sfx){
+      var p = $("eggLayPreset" + sfx).value, sys = $("eggLaySys" + sfx).value;
+      if (p === "custom" || !LAY_PRESETS[sys][p]) return;
+      var v = LAY_PRESETS[sys][p];
+      $("eggPin" + sfx).value = v.pin;
+      if (sys === "2ls") $("eggBuf" + sfx).value = v.buffer;
+      else { $("eggDrill" + sfx).value = v.drill; $("eggVal" + sfx).value = v.val; }
+    }
+    ["", "B"].forEach(function(sfx){
+      fillBallSelect(sfx, "");
+      $("eggBallSearch" + sfx).addEventListener("input", function(){ fillBallSelect(sfx, this.value); });
+      ["eggPin", "eggBuf", "eggDrill", "eggVal"].forEach(function(id){
+        $(id + sfx).addEventListener("input", function(){ $("eggLayPreset" + sfx).value = "custom"; });
+      });
+      $("eggLayPreset" + sfx).addEventListener("change", function(){ applyPreset(sfx); });
+      $("eggLaySys" + sfx).addEventListener("change", function(){ applyPreset(sfx); });
+    });
+    $("eggSrcNote").textContent = SP_CATALOG_NOTE + " Catalog: " + SP_BALLS.length + " balls.";
+    bpUse.addEventListener("change", function(){ $("eggBpBoardWrap").hidden = !bpUse.checked; $("eggBpDistWrap").hidden = !bpUse.checked; });
+    compareToggle.addEventListener("change", function(){ $("eggCompareBox").hidden = !compareToggle.checked; });
+
+    function inputsFor(sfx, err){
+      return { pattern: patternSel.value, ball: selectedBall(sfx), surface: $("eggSurface" + sfx).value, layoutSpec: layoutSpec(sfx),
+        axis: axisSel.value, speed: +speedIn.value, rpm: +rpmIn.value, start: +boardIn.value, target: +targetIn.value, err: err || 0,
+        bpBoard: (!sfx && bpUse.checked) ? +bpBoardIn.value : null, bpDist: (!sfx && bpUse.checked) ? +bpDistIn.value : null };
+    }
+    function inputs(err){ return inputsFor("", err); }
+    function eggAllControls(){
+      var ids = ["eggPattern", "eggSurface", "eggSpeed", "eggRpm", "eggAxis", "eggOil", "eggBoard", "eggTarget", "eggBpUse", "eggBpBoard", "eggBpDist", "eggCompare"];
+      ["", "B"].forEach(function(sfx){
+        ["eggBall", "eggSurface", "eggLaySys", "eggLayPreset", "eggPin", "eggBuf", "eggDrill", "eggVal", "eggCRg", "eggCDiff", "eggCId", "eggCCover", "eggCCore", "eggCFin"].forEach(function(id){ ids.push(id + sfx); });
+      });
+      return ids.map(function(id){ return $(id); }).filter(Boolean);
+    }
+    var previewB = null;
+
     function resetPins(){
       pins = [];
-      var rows = [[7,8,9,10],[4,5,6],[2,3],[1]];
+      var rows = [[1],[2,3],[4,5,6],[7,8,9,10]]; // 1-pin nearest the bowler, back row nearest the pit
       rows.forEach(function(row, ri){
         var y = TOP - 14 - ri * 13;
         row.forEach(function(pn, ci){
@@ -1054,7 +1390,7 @@ function spCoach(r, outcome){
       var tips = spCoach(r, outcome);
       var missRoom;
       if (!P.sport) missRoom = "High miss room: house-shot walls help bring the ball back.";
-      else if (r.S.sharp >= 1.2 || r.C === SP_COVERS.pearl) missRoom = "Low miss room, and clean/angular setups add over/under risk on this flat ratio.";
+      else if (r.S.sharp >= 1.2 || r.C === SP_COVER2.pearl) missRoom = "Low miss room, and clean/angular setups add over/under risk on this flat ratio.";
       else missRoom = "Low miss room: flat " + P.ratio.toFixed(2) + ":1 ratio, so small misses stay misses.";
       var warn = "";
       if (r.energy < 40) warn = "Burnout risk: the ball is losing energy before the pins.";
@@ -1073,10 +1409,36 @@ function spCoach(r, outcome){
         "<div><span>Entry angle</span><b>" + fmt(r.entryAngle, 1) + "°</b></div>" +
         "<div><span>Energy at pins</span><b>" + fmt(r.energy, 0) + " / 100</b></div>" +
         "<div><span>Pattern length</span><b>" + (P.sport ? P.length + " ft" : "~41 ft") + "</b></div>" +
+        "<div><span>Strike likelihood (est.)</span><b>" + spStrikeChance(r) + "%</b></div>" +
+        "<div><span>Pocket hit</span><b>" + (r.entry >= 16.6 && r.entry <= 18.7 ? "Yes, in the pocket" : (r.entry > 18.7 ? "High side" : "Light side")) + "</b></div>" +
         "</div>";
+      h += "<p style='margin:6px 0 0'><b>Target line:</b> " + targetIn.value + " at the arrows \u2192 " + fmt(r.bArrows, 1) + " crossing the arrows \u2192 <b>" + fmt(r.b40, 1) + " at 40 ft</b> \u2192 " + fmt(r.entry, 1) + " at the pins.</p>";
+      if (r.natural) h += "<p style='margin:4px 0 0'><b>Breakpoint set by you.</b> The model's own breakpoint for this setup was board " + fmt(r.natural.board, 1) + " at " + fmt(r.natural.dist, 0) + " ft.</p>";
+      var sKey = r.surfKey, sInfo = SP_SURFACES2[sKey];
+      if (sInfo) h += "<p style='margin:4px 0 0'><b>Surface" + (r.factoryInfo ? " (" + esc2(r.factoryInfo.label) + ")" : "") + ":</b> " + sInfo.why + "</p>";
       h += "<p style='margin:6px 0 0'><b>Miss room:</b> " + missRoom + "</p>";
       h += "<p class='warn' style='margin:4px 0 0'><b>" + warn + "</b></p>";
       h += "<ul>" + tips.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul>";
+      if (previewB && compareToggle.checked){
+        var B = previewB;
+        function pk(x){ return x.entry >= 16.6 && x.entry <= 18.7 ? "Pocket" : (x.entry > 18.7 ? "High" : "Light"); }
+        function nm(x){ return x.ball.custom ? "Custom ball" : (x.ball.b + " " + x.ball.n); }
+        h += "<h3 style='margin-top:10px'>Compare: A vs B</h3><table class='egg-cmp'><tr><th></th><th class='a'>A · " + esc2(nm(r)) + "</th><th class='b'>B · " + esc2(nm(B)) + "</th><th>B − A</th></tr>";
+        var rowsC = [
+          ["Surface", (SP_SURFACES2[r.surfKey] || {}).label, (SP_SURFACES2[B.surfKey] || {}).label, ""],
+          ["Layout", r.Y.label, B.Y.label, ""],
+          ["Hook starts (length)", fmt(r.hookStart, 1) + " ft", fmt(B.hookStart, 1) + " ft", (B.hookStart - r.hookStart >= 0 ? "+" : "") + fmt(B.hookStart - r.hookStart, 1) + " ft"],
+          ["Breakpoint", "Bd " + fmt(r.bpBoard, 1) + " @ " + fmt(r.bpDist, 0) + " ft", "Bd " + fmt(B.bpBoard, 1) + " @ " + fmt(B.bpDist, 0) + " ft", (B.bpDist - r.bpDist >= 0 ? "+" : "") + fmt(B.bpDist - r.bpDist, 0) + " ft"],
+          ["Board at 40 ft", fmt(r.b40, 1), fmt(B.b40, 1), (B.b40 - r.b40 >= 0 ? "+" : "") + fmt(B.b40 - r.b40, 1)],
+          ["Total hook (boards)", fmt(r.totalHook, 1), fmt(B.totalHook, 1), (B.totalHook - r.totalHook >= 0 ? "+" : "") + fmt(B.totalHook - r.totalHook, 1)],
+          ["Entry angle", fmt(r.entryAngle, 1) + "\u00b0", fmt(B.entryAngle, 1) + "\u00b0", (B.entryAngle - r.entryAngle >= 0 ? "+" : "") + fmt(B.entryAngle - r.entryAngle, 1) + "\u00b0"],
+          ["Entry board / pocket", fmt(r.entry, 1) + " · " + pk(r), fmt(B.entry, 1) + " · " + pk(B), (B.entry - r.entry >= 0 ? "+" : "") + fmt(B.entry - r.entry, 1)],
+          ["Strike likelihood (est.)", spStrikeChance(r) + "%", spStrikeChance(B) + "%", (spStrikeChance(B) - spStrikeChance(r) >= 0 ? "+" : "") + (spStrikeChance(B) - spStrikeChance(r)) + "%"]
+        ];
+        rowsC.forEach(function(rw){ h += "<tr><th>" + rw[0] + "</th><td class='a'>" + esc2(rw[1]) + "</td><td class='b'>" + esc2(rw[2]) + "</td><td>" + esc2(rw[3]) + "</td></tr>"; });
+        h += "</table>";
+      }
+      h += "<p style='margin:6px 0 0;font-size:10.5px;color:rgba(247,241,227,.55)'>Estimate only: a teaching model combining pattern, cover, surface, RG, differential, layout, speed, revs and axis. Real lanes vary with transition and your release.</p>";
       readoutEl.innerHTML = h;
     }
 
@@ -1086,13 +1448,17 @@ function spCoach(r, outcome){
       $("eggBoardOut").textContent = boardIn.value;
       $("eggTargetOut").textContent = targetIn.value;
       renderSpecs();
+      renderBallInfo(""); renderBallInfo("B");
+      $("eggBpBoardOut").textContent = bpBoardIn.value;
+      $("eggBpDistOut").textContent = bpDistIn.value;
+      previewB = compareToggle.checked ? spSimulate(inputsFor("B", 0)) : null;
       if (phase === "aim"){
         preview = spSimulate(inputs(0));
         result = null;
         renderReadout(preview, null, false);
       }
     }
-    [patternSel, coverSel, surfaceSel, layoutSel, speedIn, rpmIn, axisSel, oilToggle, boardIn, targetIn].forEach(function(el){
+    eggAllControls().forEach(function(el){
       el.addEventListener("input", function(){
         if (phase === "done"){ nextFrame(); }
         refreshPreview();
@@ -1120,7 +1486,7 @@ function spCoach(r, outcome){
       phase = "roll";
       throwBtn.disabled = true;
       stats.throws++;
-      statusEl.textContent = Math.abs(err) < 0.07 ? "Clean release!" : (err < 0 ? "Early release: pulled the line." : "Late release: pushed the line.");
+      statusEl.textContent = "Rolling\u2026";
       updateScore();
     }
     throwBtn.addEventListener("click", throwBall);
@@ -1250,19 +1616,33 @@ function spCoach(r, outcome){
       drawOil(P);
 
       // rangefinder markers downlane (boards ~3 and ~37) at ~35-40 ft area plus 7ft dots already
-      [34, 37, 40].forEach(function(ft){
+      [35, 40].forEach(function(ft){
         var y = xOfFt(ft);
-        c.fillStyle = "rgba(90, 55, 20, .55)";
-        c.fillRect(boardX(3) - 1.5, y, 3, 5); c.fillRect(boardX(37) - 1.5, y, 3, 5);
+        [5, 10, 15, 20, 25, 30, 35].forEach(function(bd){
+          var x = boardX(bd);
+          c.fillStyle = "rgba(70, 42, 14, .85)";
+          c.beginPath(); c.moveTo(x - 2.6, y - 3.5); c.lineTo(x + 2.6, y - 3.5); c.lineTo(x, y + 3.5); c.closePath(); c.fill();
+        });
+        c.fillStyle = "rgba(241,220,156,.92)"; c.font = "bold 8px Inter, sans-serif"; c.textAlign = "center";
+        c.fillText(ft + " ft", LANE_R + 10, y + 3);
       });
+      // board numbers under the arrows
+      [5, 10, 15, 20, 25, 30, 35].forEach(function(bd){
+        c.fillStyle = "rgba(60, 36, 12, .9)"; c.font = "bold 7.5px Inter, sans-serif"; c.textAlign = "center";
+        c.fillText(String(bd), boardX(bd), xOfFt(15) + 13);
+      });
+      // 7 ft label
+      c.fillStyle = "rgba(241,220,156,.85)"; c.font = "bold 8px Inter, sans-serif"; c.textAlign = "center";
+      c.fillText("7 ft", LANE_R + 10, xOfFt(7) + 3);
+      c.fillText("15 ft", LANE_R + 10, xOfFt(15) + 3);
 
       // 7 ft dots and approach dots
       [3, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 37].forEach(function(bd, i){
         if ([5, 11, 17, 23, 29, 35].indexOf(bd) === -1 && bd !== 20 && bd !== 3 && bd !== 37) return;
         c.fillStyle = "#4a2e12";
-        c.beginPath(); c.arc(boardX(bd), xOfFt(7), 1.8, 0, Math.PI*2); c.fill();
-        c.beginPath(); c.arc(boardX(bd), FOUL + 14, 1.8, 0, Math.PI*2); c.fill();
-        c.beginPath(); c.arc(boardX(bd), FOUL + 34, 1.8, 0, Math.PI*2); c.fill();
+        c.beginPath(); c.arc(boardX(bd), xOfFt(7), 2.3, 0, Math.PI*2); c.fill();
+        c.beginPath(); c.arc(boardX(bd), FOUL + 14, 2.3, 0, Math.PI*2); c.fill();
+        c.beginPath(); c.arc(boardX(bd), FOUL + 34, 2.3, 0, Math.PI*2); c.fill();
       });
 
       // arrows at 15 ft
@@ -1291,6 +1671,13 @@ function spCoach(r, outcome){
           if (!started){ c.moveTo(X, Y); started = true; } else c.lineTo(X, Y);
         });
         c.stroke(); c.setLineDash([]); c.shadowBlur = 0;
+        if (!ball && previewB && compareToggle.checked){
+          c.lineWidth = 2.4; c.strokeStyle = "rgba(90,210,230,0.95)"; c.setLineDash([7, 3]);
+          c.beginPath();
+          previewB.pts.forEach(function(pt, i){ var X = boardX(pt[1]), Y = xOfFt(pt[0]); if (i === 0) c.moveTo(X, Y); else c.lineTo(X, Y); });
+          c.stroke(); c.setLineDash([]);
+          c.strokeStyle = "#5ad2e6"; c.lineWidth = 1.4; c.beginPath(); c.arc(boardX(previewB.bpBoard), xOfFt(previewB.bpDist), 5, 0, Math.PI*2); c.stroke();
+        }
 
         // phase markers on preview
         if (!ball){
@@ -1355,7 +1742,8 @@ function spCoach(r, outcome){
           needle.style.left = "calc(" + (meterPos * 100).toFixed(2) + "% - 1.5px)";
         }
         if (phase === "roll" && ball){
-          ball.t += (reduce ? 0.05 : 0.012) * (0.85 + (+speedIn.value) / 17 * 0.15);
+          var rollSecs = reduce ? 0.6 : spClamp(2.9 * 17 / (+speedIn.value), 2.3, 3.6);
+          ball.t += dt / rollSecs;
           spin += dt * (+rpmIn.value) / 60 * Math.PI * 2 * 0.15;
           if (ball.t >= 1){ ball.t = 1; finishRoll(); }
         }
