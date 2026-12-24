@@ -196,6 +196,29 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
 @media (max-width:680px){.hidden-table,.hidden-table tbody,.hidden-table tr,.hidden-table td{display:block;width:100%}.hidden-table thead{display:none}.hidden-table tr{padding:10px 14px 12px;border-top:1px solid var(--line)}.hidden-table tbody tr:first-child{border-top:0}.hidden-table tbody tr:nth-child(even){background:#f7f3e8}.hidden-table td{border-top:0;padding:2px 0}.hidden-table td.cmd{white-space:normal;margin:2px 0 4px}}
 @media (max-width:680px){.egg-grid{grid-template-columns:1fr}.egg-readout .grid{grid-template-columns:1fr 1fr}#eggLane{max-width:300px}}
 @media (max-width:480px){.greeting{padding:18px 16px}.card{padding:8px 12px 10px}.crest{width:104px;margin-bottom:4px}.overline{margin:2px 0 8px}h1.title{margin-bottom:8px}.message p{margin-bottom:7px}.signature{margin:8px 0 2px}.actions{margin-top:14px}.ps-clue{margin-top:12px}}@media (max-width:480px){.scroll-hint{display:none}}
+
+/* ---------- greeting typography polish ---------- */
+h1.title .t-line,h1.title .t-name{display:block;white-space:nowrap}
+h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top:2px;text-shadow:0 0 22px rgba(230,205,134,.22)}
+.message p,.ps-clue,h1.title{text-wrap:balance}
+.message{max-width:36ch;line-height:1.62}
+.ps-clue{max-width:34ch}
+@media (min-width:481px){.card{padding:30px 40px 28px}.message{font-size:19px}.message p{margin-bottom:14px}.signature{margin:20px 0 6px}.actions{margin-top:26px}.ps-clue{margin-top:22px}}
+@media (max-width:480px){
+ .greeting{padding:18px 16px}
+ .card{padding:4px 18px 8px}
+ .crest{width:80px;margin-bottom:0}
+ .overline{margin:0 0 6px;font-size:11px}
+ h1.title{font-size:clamp(34px,10vw,42px);line-height:1.02;margin-bottom:6px}
+ .divider{margin:0 auto 10px}
+ .message{font-size:16px;line-height:1.52;max-width:31ch}
+ .message p{margin-bottom:9px}
+ .signature{margin:8px 0 0;font-size:46px}
+ .actions{margin-top:12px;gap:9px}
+ .actions .btn{padding:11px 22px}
+ .ps-clue{margin-top:11px;font-size:12.5px;line-height:1.45;max-width:34ch}
+}
+@media (max-width:359px){.card{padding:8px 14px 12px}.message{font-size:15.5px}h1.title{font-size:34px}}
 </style>
 </head>
 <body>
@@ -225,20 +248,20 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
       <line x1="30" y1="90" x2="190" y2="90" stroke="#c9a24a" stroke-width="1" opacity=".8"/>
     </svg>
     <div class="overline">CHRISTMAS 2026</div>
-    <h1 class="title">Merry Christmas, Dylan</h1>
+    <h1 class="title"><span class="t-line">Merry Christmas,</span> <span class="t-name">Dylan</span></h1>
     <div class="divider" aria-hidden="true"><span></span><svg width="14" height="14" viewBox="0 0 20 20"><path d="M10 1 L12.2 7.8 L19 10 L12.2 12.2 L10 19 L7.8 12.2 L1 10 L7.8 7.8 Z" fill="#e6cd86"/></svg><span></span></div>
     <div class="message">
-      <p>I'm so proud of how hard you're pushing at 19, juggling college and co-building FetchBid with your mom. That takes real drive.</p>
-      <p>And I'm already excited to hit the lanes together at South Point Nationals in Vegas this March.</p>
-      <p>I'm wishing you an unstoppable 2027 on FetchBid, in class, in the market, and on the lanes.</p>
-      <p>This advanced AI playbook is my gift to help you move faster across all of it.</p>
+      <p>I'm so proud of how hard you're pushing at 19, juggling college and co-building FetchBid with your&nbsp;mom. That takes real&nbsp;drive.</p>
+      <p>And I'm already excited to hit the lanes together at South Point Nationals in Vegas this&nbsp;March.</p>
+      <p>I'm wishing you an unstoppable 2027 on FetchBid, in class, in the market, and on the&nbsp;lanes.</p>
+      <p>This advanced AI playbook is my gift to help you move faster across all of&nbsp;it.</p>
     </div>
     <div class="signature">Love, Dad</div>
     <div class="actions">
       <a class="btn btn-gold" id="openPlaybook" href="#playbook">Open Your AI Playbook →</a>
       <button class="btn btn-ghost" id="replay" type="button">Replay Greeting</button>
     </div>
-    <p class="ps-clue">P.S. There's a hidden Easter egg on this card. Think of a perfect game — or look closely at the star and the year.</p>
+    <p class="ps-clue">P.S. There's a hidden Easter egg on this&nbsp;card. Think of a perfect game — or look closely at the star and the&nbsp;year.</p>
   </div>
   <div class="scroll-hint" aria-hidden="true">YOUR PLAYBOOK IS BELOW</div>
 </section>
