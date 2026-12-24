@@ -54,7 +54,7 @@ button{font:inherit}
 .c-tl{top:14px;left:14px;transform:translate(-50%,-50%)} .c-tr{top:14px;right:14px;transform:translate(50%,-50%)}
 .c-bl{bottom:14px;left:14px;transform:translate(-50%,50%)} .c-br{bottom:14px;right:14px;transform:translate(50%,50%)}
 .card{position:relative;z-index:3;width:100%;max-width:640px;text-align:center;padding:26px 14px 22px}
-.crest{width:150px;height:auto;margin:0 auto 10px;display:block;opacity:0}
+.crest-wrap{width:150px;margin:0 auto 10px;opacity:0}
 .overline{font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.36em;color:var(--gold2);margin:6px 0 14px;opacity:0;text-indent:.36em}
 h1.title{font-family:var(--serif);font-weight:700;font-size:clamp(40px,11vw,76px);line-height:1.05;margin:0 0 14px;color:var(--cream);letter-spacing:-.01em;opacity:0;text-wrap:balance}
 .divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px auto 18px;opacity:0}
@@ -73,7 +73,7 @@ h1.title{font-family:var(--serif);font-weight:700;font-size:clamp(40px,11vw,76px
 .btn-ghost:hover{background:rgba(230,205,134,.1)}
 .btn:focus-visible, .chip:focus-visible, .copy:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 
-.reveal .crest{animation:fadeDown 1.2s ease .2s forwards}
+.reveal .crest-wrap{animation:fadeDown 1.2s ease .2s forwards}
 .reveal .overline{animation:fadeUp 1s ease 1s forwards}
 .reveal h1.title{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) 1.7s forwards}
 .reveal .divider{animation:fadeUp 1s ease 2.7s forwards}
@@ -87,9 +87,9 @@ h1.title{font-family:var(--serif);font-weight:700;font-size:clamp(40px,11vw,76px
 @keyframes fadeDown{from{opacity:0;transform:translateY(-12px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(22px);filter:blur(6px);letter-spacing:.04em}to{opacity:1;transform:none;filter:none;letter-spacing:-.01em}}
 @keyframes flourish{0%{opacity:0;transform:translateY(10px) scale(.92) rotate(-2deg);filter:blur(4px)}60%{opacity:1;filter:none}100%{opacity:1;transform:none;filter:none}}
-.skip .crest,.skip .overline,.skip h1.title,.skip .divider,.skip .message p,.skip .signature,.skip .actions{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+.skip .crest-wrap,.skip .crest,.skip .overline,.skip h1.title,.skip .divider,.skip .message p,.skip .signature,.skip .actions{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
 @media (prefers-reduced-motion:reduce){
-  .crest,.overline,h1.title,.divider,.message p,.signature,.actions{animation:none!important;opacity:1!important}
+  .crest-wrap,.crest,.overline,h1.title,.divider,.message p,.signature,.actions{animation:none!important;opacity:1!important}
   html{scroll-behavior:auto}
 }
 .scroll-hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:rgba(247,241,227,.55);opacity:0}
@@ -151,6 +151,37 @@ footer .sig{font-family:"GreatVibes",cursive;font-size:40px;color:var(--ever);di
   .greeting{padding:40px}
   .frame{inset:22px}
   .c-tl,.c-tr{top:22px}.c-bl,.c-br{bottom:22px}.c-tl,.c-bl{left:22px}.c-tr,.c-br{right:22px}
+}
+
+/* STAR: glowing, glinting gold star at the top of the crest; one tap or click opens the Easter egg */
+.crest-wrap{position:relative;width:150px;margin:0 auto 10px;opacity:0}
+.crest-wrap .crest{display:block;width:100%;height:auto;margin:0;opacity:1;overflow:visible}
+.crest-star{filter:drop-shadow(0 0 2px rgba(255,240,190,.85)) drop-shadow(0 0 7px rgba(241,220,156,.6));animation:starGlow 3.6s ease-in-out infinite}
+@keyframes starGlow{
+  0%,100%{filter:drop-shadow(0 0 1.5px rgba(255,240,190,.7)) drop-shadow(0 0 5px rgba(241,220,156,.45))}
+  50%{filter:drop-shadow(0 0 3px rgba(255,248,215,1)) drop-shadow(0 0 10px rgba(241,220,156,.85)) drop-shadow(0 0 20px rgba(230,205,134,.5))}
+}
+/* soft halo behind the star: a reliable glow on every browser (SVG filters are faint or missing on iPhone Safari) */
+.star-halo{position:absolute;left:50%;top:21.4%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,244,205,.62) 0%,rgba(241,220,156,.36) 28%,rgba(230,205,134,.14) 50%,transparent 70%);animation:starHalo 3.6s ease-in-out infinite}
+@keyframes starHalo{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.86)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}}
+.star-glint{position:absolute;left:56.8%;top:6.5%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2) rotate(0deg);opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,252,240,.95) 0 7%,rgba(255,244,205,.55) 14%,transparent 42%),
+    linear-gradient(90deg,transparent 0%,rgba(255,250,230,.95) 50%,transparent 100%) center/100% 7% no-repeat,
+    linear-gradient(0deg,transparent 0%,rgba(255,250,230,.95) 50%,transparent 100%) center/7% 100% no-repeat;
+  animation:starGlint 6.4s ease-in-out infinite}
+@keyframes starGlint{
+  0%,70%,86%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0deg)}
+  77%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(18deg)}
+  83%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(36deg)}
+}
+.star-hit{position:absolute;left:50%;top:21.4%;width:max(44px,24%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;outline:none;z-index:2}
+.star-hit:focus-visible{outline:2px solid var(--gold2);outline-offset:1px;box-shadow:0 0 12px rgba(241,220,156,.55)}
+@media (prefers-reduced-motion:reduce){
+  .crest-star{animation:none;filter:drop-shadow(0 0 3px rgba(255,248,215,1)) drop-shadow(0 0 10px rgba(241,220,156,.8)) drop-shadow(0 0 18px rgba(230,205,134,.45))}
+  .star-glint{animation:none;opacity:0}
+  .star-halo{animation:none;opacity:.85;transform:translate(-50%,-50%)}
 }
 
 /* ---------- easter egg: P.S. clue + South Point 300 ---------- */
@@ -240,7 +271,7 @@ table.egg-cmp{background:transparent;font-size:11.5px}table.egg-cmp td,table.egg
 .egg-outcome{font-family:var(--sans);font-weight:700;font-size:14px;color:var(--gold2);min-height:20px;text-align:center}
 @media (max-width:680px){.hidden-table,.hidden-table tbody,.hidden-table tr,.hidden-table td{display:block;width:100%}.hidden-table thead{display:none}.hidden-table tr{padding:10px 14px 12px;border-top:1px solid var(--line)}.hidden-table tbody tr:first-child{border-top:0}.hidden-table tbody tr:nth-child(even){background:#f7f3e8}.hidden-table td{border-top:0;padding:2px 0}.hidden-table td.cmd{white-space:normal;margin:2px 0 4px}}
 @media (max-width:680px){.egg-grid{grid-template-columns:1fr}.egg-readout .grid{grid-template-columns:1fr 1fr}#eggLane{max-width:300px}}
-@media (max-width:480px){.greeting{padding:18px 16px}.card{padding:8px 12px 10px}.crest{width:104px;margin-bottom:4px}.overline{margin:2px 0 8px}h1.title{margin-bottom:8px}.message p{margin-bottom:7px}.signature{margin:8px 0 2px}.actions{margin-top:14px}.ps-clue{margin-top:12px}}@media (max-width:480px){.scroll-hint{display:none}}
+@media (max-width:480px){.greeting{padding:18px 16px}.card{padding:8px 12px 10px}.crest-wrap{width:104px;margin-bottom:4px}.overline{margin:2px 0 8px}h1.title{margin-bottom:8px}.message p{margin-bottom:7px}.signature{margin:8px 0 2px}.actions{margin-top:14px}.ps-clue{margin-top:12px}}@media (max-width:480px){.scroll-hint{display:none}}
 
 /* ---------- greeting typography polish ---------- */
 h1.title .t-line,h1.title .t-name{display:block;white-space:nowrap}
@@ -252,7 +283,7 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
 @media (max-width:480px){
  .greeting{padding:18px 16px}
  .card{padding:4px 18px 8px}
- .crest{width:80px;margin-bottom:0}
+ .crest-wrap{width:80px;margin-bottom:0}
  .overline{margin:0 0 6px;font-size:11px}
  h1.title{font-size:clamp(34px,10vw,42px);line-height:1.02;margin-bottom:6px}
  .divider{margin:0 auto 10px}
@@ -288,7 +319,7 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
 @media (max-width:480px) and (max-height:820px){
  .greeting{padding:14px 16px}
  .card{padding:8px 16px 10px}
- .crest{width:70px}
+ .crest-wrap{width:70px}
  .overline{margin:0 0 4px}
  h1.title{font-size:34px;margin-bottom:4px}
  .divider{margin:0 auto 7px}
@@ -302,7 +333,7 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
 @media (max-width:480px) and (max-height:700px){
  .greeting{padding:10px 16px}
  .card{padding:4px 16px 6px}
- .crest{width:64px}
+ .crest-wrap{width:64px}
  h1.title{font-size:31px}
  .message{font-size:14.5px;line-height:1.36}
  .message p{margin-bottom:5px}
@@ -311,13 +342,13 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
  .actions .btn{padding:9px 20px}
  .ps-clue{margin-top:6px}
  .message p{margin-bottom:4px}
- .crest{width:56px}
+ .crest-wrap{width:56px}
  .divider{margin:0 auto 5px}
  .divider svg{width:11px;height:11px}
  .signature{font-size:34px}
 }
 @media (max-width:480px) and (max-height:620px){
- .crest{width:56px}
+ .crest-wrap{width:56px}
  h1.title{font-size:29px}
  .message{font-size:14px;line-height:1.32}
  .message p{margin-bottom:4px}
@@ -328,7 +359,7 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
 @media (min-width:481px) and (max-height:1060px){
  .greeting{padding:26px 40px}
  .card{padding:16px 40px 14px}
- .crest{width:118px;margin-bottom:4px}
+ .crest-wrap{width:118px;margin-bottom:4px}
  .overline{margin:2px 0 8px}
  h1.title{font-size:64px;margin-bottom:8px}
  .divider{margin:2px auto 12px}
@@ -341,7 +372,7 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
 @media (min-width:481px) and (max-height:840px){
  .greeting{padding:20px 40px}
  .card{padding:10px 40px 10px}
- .crest{width:96px;margin-bottom:2px}
+ .crest-wrap{width:96px;margin-bottom:2px}
  h1.title{font-size:56px;margin-bottom:6px}
  .divider{margin:0 auto 8px}
  .message{font-size:17.5px;line-height:1.45}
@@ -353,7 +384,7 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
 @media (min-width:481px) and (max-height:760px){
  .greeting{padding:16px 40px}
  .card{padding:6px 40px 6px}
- .crest{width:84px}
+ .crest-wrap{width:84px}
  h1.title{font-size:52px;margin-bottom:4px}
  .message{font-size:17px;line-height:1.4}
  .message p{margin-bottom:6px}
@@ -366,7 +397,7 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
  .greeting{padding:16px 44px}
  .card{max-width:780px;display:grid;grid-template-columns:1.05fr 1fr;column-gap:26px;align-items:center;padding:8px 22px}
  .card .message{grid-column:2;grid-row:1 / span 7;max-width:none;font-size:15px;line-height:1.45;margin:0}
- .card .crest{width:64px;margin-bottom:0}
+ .card .crest-wrap{width:64px;margin-bottom:0}
  .card .overline{margin:0 0 2px;font-size:10.5px}
  .card h1.title{font-size:34px;margin-bottom:2px}
  .card .divider{margin:0 auto 6px}
@@ -390,7 +421,7 @@ h1.title .t-name{color:var(--gold2);font-size:1.14em;line-height:1.02;margin-top
 }
 
 @media (max-width:480px) and (max-height:700px){
- .crest{width:54px}
+ .crest-wrap{width:54px}
  .message p{margin-bottom:3px}
  .actions{margin-top:6px;gap:6px}
  .signature{font-size:32px}
@@ -456,7 +487,7 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
 @media (min-width:481px) and (max-height:960px){
  .greeting{padding:18px 40px 40px}
  .card{padding:8px 40px 6px}
- .crest{width:92px;margin-bottom:2px}
+ .crest-wrap{width:92px;margin-bottom:2px}
  .overline{margin:0 0 6px}
  h1.title{font-size:54px;margin-bottom:4px}
  .divider{margin:0 auto 8px}
@@ -469,7 +500,7 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
 @media (min-width:481px) and (max-height:800px){
  .greeting{padding:14px 40px 38px}
  .card{padding:4px 40px 4px}
- .crest{width:76px;margin-bottom:0}
+ .crest-wrap{width:76px;margin-bottom:0}
  h1.title{font-size:48px;margin-bottom:3px}
  .divider{margin:0 auto 6px}
  .message{font-size:16.5px;line-height:1.4}
@@ -480,7 +511,7 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
 }
 @media (min-width:481px) and (max-height:740px){
  .greeting{padding:12px 40px 36px}
- .crest{width:64px}
+ .crest-wrap{width:64px}
  h1.title{font-size:44px}
  .message{font-size:16px;line-height:1.36}
  .message p{margin-bottom:4px}
@@ -501,11 +532,13 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
   <div class="corner c-br" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#06140f"/><path d="M10 1 L12.2 7.8 L19 10 L12.2 12.2 L10 19 L7.8 12.2 L1 10 L7.8 7.8 Z" fill="#e6cd86"/></svg></div>
 
   <div class="card">
-    <svg class="crest" viewBox="0 0 220 92" role="img" aria-label="Golden star above pine trees">
+    <div class="crest-wrap">
+    <span class="star-halo" aria-hidden="true"></span>
+    <svg class="crest" viewBox="0 0 220 92" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dc9c"/><stop offset="1" stop-color="#c39a3e"/></linearGradient>
       </defs>
-      <path d="M110 4 L114.2 15.6 L126.5 16 L116.8 23.6 L120.2 35.4 L110 28.6 L99.8 35.4 L103.2 23.6 L93.5 16 L105.8 15.6 Z" fill="url(#g)"/>
+      <path class="crest-star" d="M110 4 L114.2 15.6 L126.5 16 L116.8 23.6 L120.2 35.4 L110 28.6 L99.8 35.4 L103.2 23.6 L93.5 16 L105.8 15.6 Z" fill="url(#g)"/>
       <g fill="#2a6a4b" opacity=".95">
         <path d="M52 82 L66 60 L60 60 L72 44 L84 60 L78 60 L92 82 Z"/><rect x="70" y="82" width="4" height="6"/>
         <path d="M128 82 L142 60 L136 60 L148 44 L160 60 L154 60 L168 82 Z"/><rect x="146" y="82" width="4" height="6"/>
@@ -516,6 +549,9 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
       <path d="M110 36 L112 41 L117 41.5 L113 44.5 L114.3 49.5 L110 46.7 L105.7 49.5 L107 44.5 L103 41.5 L108 41 Z" fill="#f1dc9c"/>
       <line x1="30" y1="90" x2="190" y2="90" stroke="#c9a24a" stroke-width="1" opacity=".8"/>
     </svg>
+      <span class="star-glint" aria-hidden="true"></span>
+      <span class="star-hit" id="starHit" role="button" tabindex="0" aria-label="Christmas star"></span>
+    </div>
     <div class="overline">CHRISTMAS 2026</div>
     <h1 class="title"><span class="t-line">Merry Christmas,</span> <span class="t-name">Dylan</span></h1>
     <div class="divider" aria-hidden="true"><span></span><svg width="14" height="14" viewBox="0 0 20 20"><path d="M10 1 L12.2 7.8 L19 10 L12.2 12.2 L10 19 L7.8 12.2 L1 10 L7.8 7.8 Z" fill="#e6cd86"/></svg><span></span></div>
@@ -530,7 +566,7 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
       <a class="btn btn-gold" id="openPlaybook" href="#playbook">Open Your AI Playbook →</a>
       <button class="btn btn-ghost" id="replay" type="button">Replay Greeting</button>
     </div>
-    <p class="ps-clue">P.S. There's a hidden Easter egg on this&nbsp;card. Think of a perfect game — or look closely at the star and the&nbsp;year.</p>
+    <p class="ps-clue">P.S. There's a hidden Easter egg on this&nbsp;card. Hint: the brightest thing on it isn't just for&nbsp;decoration.</p>
   </div>
   <div class="scroll-hint" aria-hidden="true">YOUR PLAYBOOK IS BELOW</div>
 </section>
@@ -1501,16 +1537,11 @@ function spCoach(r, outcome){
     var fx = document.getElementById("eggFx");
     if (!crest || !overline || !modal || !fx) return;
 
-    var starTaps = [];
-    var starArmedAt = 0;
-    crest.addEventListener("click", function(){
-      var now = Date.now();
-      starTaps = starTaps.filter(function(t){ return now - t < 4000; });
-      starTaps.push(now);
-      if (starTaps.length >= 3){ starArmedAt = now; starTaps = []; }
-    });
-    overline.addEventListener("click", function(){
-      if (starArmedAt && Date.now() - starArmedAt < 6000){ starArmedAt = 0; unlock(); }
+    /* STAR: one tap, click, Enter or Space on the glowing star opens the egg */
+    var starHit = document.getElementById("starHit") || crest;
+    starHit.addEventListener("click", function(){ unlock(); });
+    starHit.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " " || e.code === "Space" || e.key === "Spacebar"){ e.preventDefault(); unlock(); }
     });
     var digits = "";
     var KONAMI = ["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];
@@ -2111,7 +2142,7 @@ function spCoach(r, outcome){
     modal.addEventListener("click", function(e){ if (e.target === modal) closeEgg(); });
     window.__egg = { unlock: unlock, close: closeEgg, refresh: refreshPreview, state: function(){
       var r = ball ? ball.sim : preview;
-      return { unlocked: unlocked, open: !modal.hidden, phase: phase, stats: stats, starArmed: !!starArmedAt, meter: meterPos,
+      return { unlocked: unlocked, open: !modal.hidden, phase: phase, stats: stats, meter: meterPos,
         pattern: patternSel.value, banner: SP_PATTERNS[patternSel.value].banner, status: statusEl.textContent,
         readout: readoutEl.innerText, specs: specsEl.innerText,
         sim: r ? { bpBoard: r.bpBoard, bpDist: r.bpDist, entry: r.entry, entryAngle: r.entryAngle, energy: r.energy, skid: r.skidFt, hook: r.hookFt, roll: r.rollFt, path: r.pts.filter(function(p, i){ return i % 20 === 0; }).map(function(p){ return [p[0], +p[1].toFixed(2)]; }) } : null,
