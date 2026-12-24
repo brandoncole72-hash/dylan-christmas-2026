@@ -2054,7 +2054,7 @@ function spCoach(r, outcome){
       if (phase === "done") nextFrame();
       statusEl.textContent = "You found it! Set your line, then time the release.";
       refreshPreview();
-      setTimeout(function(){ throwBtn.focus(); }, 50);
+      setTimeout(function(){ throwBtn.focus({ preventScroll: true }); modal.querySelector(".egg-panel").scrollTop = 0; }, 50); /* QA4: open at the top so the title and Close stay visible on short screens */
       unlocked = true;
     }
     function closeEgg(){
