@@ -625,6 +625,9 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
  .card .message{font-size:14px;line-height:1.38}
  .card .message p{margin-bottom:4px}
 }
+/* smallfix: keep the arsenal results table inside the simulator panel on narrow phones, and let long Minecraft strings wrap so the page fits 320px */
+@media (max-width:400px){#eggArsResult{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.egg-ars-table{font-size:10.5px}.egg-ars-table th,.egg-ars-table td{padding:3px 2px;overflow-wrap:anywhere}}
+@media (max-width:360px){#beyondBlocks{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
