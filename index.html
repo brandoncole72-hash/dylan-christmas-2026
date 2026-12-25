@@ -628,6 +628,20 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
 /* smallfix: keep the arsenal results table inside the simulator panel on narrow phones, and let long Minecraft strings wrap so the page fits 320px */
 @media (max-width:400px){#eggArsResult{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.egg-ars-table{font-size:10.5px}.egg-ars-table th,.egg-ars-table td{padding:3px 2px;overflow-wrap:anywhere}}
 @media (max-width:360px){#beyondBlocks{overflow-wrap:anywhere}}
+
+/* How to use panel (inside the simulator) */
+.egg-howto{border:1px solid rgba(230,205,134,.55);border-radius:12px;background:rgba(230,205,134,.07);margin:0 0 10px;font-family:var(--sans);color:var(--cream);max-width:100%;box-sizing:border-box}
+.egg-howto>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 12px;min-height:40px;box-sizing:border-box;font-weight:600;font-size:13.5px;color:var(--gold2);border-radius:12px}
+.egg-howto>summary::-webkit-details-marker{display:none}
+.egg-howto>summary::marker{content:""}
+.egg-howto>summary::after{content:"\25BE  Open";margin-left:auto;font-weight:500;font-size:11.5px;color:rgba(241,220,156,.8);white-space:nowrap}
+.egg-howto[open]>summary::after{content:"\25B4  Hide"}
+.egg-howto>summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.egg-howto-q{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#e3c77e,#c9a24a);color:#0a2419;font-weight:700;font-size:13px;flex:0 0 auto}
+.egg-howto ul{margin:0;padding:2px 12px 4px 30px;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.egg-howto li{margin:0 0 6px}
+.egg-howto li b{color:var(--gold2)}
+.egg-howto-note{margin:0;padding:0 12px 10px;font-size:11.5px;color:rgba(247,241,227,.72)}
 </style>
 </head>
 <body>
@@ -870,6 +884,20 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
     <div class="egg-bar"><button class="egg-close" id="eggClose" type="button" aria-label="Close the simulator">Close &#x2715;</button></div>
     <h2 id="eggTitle">USBC Nationals Lane Simulator</h2>
     <p class="egg-sub">South Point Bowling Plaza &middot; Brunswick Pro Anvilane &amp; rigid-sphere physics &middot; Dad's Easter egg.</p>
+    <details class="egg-howto" id="eggHowTo">
+      <summary><span class="egg-howto-q" aria-hidden="true">?</span> How to use the simulator</summary>
+      <ul>
+        <li><b>Throw:</b> tap or click <b>Throw!</b>, or press <b>Space</b> on a computer. The release meter times your shot: stop the needle in the gold center for a clean release, and an early or late release pulls or misses your line. After the pins fall, tap the lane or press the button for the next frame.</li>
+        <li><b>Set your line:</b> use <b>Release board</b>, <b>Target at the arrows</b>, and optionally <b>Aim directly at custom breakpoint</b>. Adjust ball speed, rev rate, axis rotation and axis tilt, or start from a <b>Bowler style</b> preset (Two-handed, stroker, tweener, cranker) and pick your handedness.</li>
+        <li><b>Pick your ball:</b> search the 361 balls by name or brand, or choose <b>Custom ball</b> and enter its specs. Then set the <b>Surface grit</b> and the <b>Drilling layout system</b> (2LS or dual angle), with a layout preset or your own numbers.</li>
+        <li><b>Lane:</b> choose a Nationals condition in <b>Lane pattern</b>, and turn <b>Show oil-pattern overlay</b> on or off. The lane shows the approach dots, the 7 ft dots, the arrows, and the range finders at Bd 15/25 (34&ndash;37 ft) and Bd 10/30 (40&ndash;43 ft).</li>
+        <li><b>Teach me the line:</b> check <b>Teach me the line</b>, then pick your desired breakpoint with the sliders, or tap the lane on a phone (click it on a computer). Tap the approach to set your stance board. Press <b>Find my line</b> to see where to stand, the laydown, which arrow to cross, and the launch angle. Then press <b>Throw it</b>.</li>
+        <li><b>Compare:</b> <b>Compare mode</b> draws a second ball or layout on the same lane, and in Teach mode <b>Compare patterns</b> draws the same shot on a second pattern. <b>Simulate this arsenal</b> throws your line with each recommended ball.</li>
+        <li><b>Topography:</b> use the <b>Cross-lane tilt</b> slider and <b>Cross-lane shape</b> (flat, center crown or center depression) to see how a lane slope moves your line.</li>
+        <li><b>Close:</b> press <b>Close</b> at the top of the panel, or <b>Esc</b> on a computer.</li>
+      </ul>
+      <p class="egg-howto-note">Reactions are physics-based estimates; real lanes vary with transition, humidity and your release.</p>
+    </details>
     <div class="egg-grid">
       <div class="egg-left">
         <canvas id="eggLane" width="340" height="760" aria-label="Top-down Brunswick Pro Anvilane bowling lane"></canvas>
