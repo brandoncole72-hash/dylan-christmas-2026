@@ -390,7 +390,7 @@ footer{margin-top:22px;text-align:center;font-family:var(--sans);font-size:12.5p
   /* ---------- lookup ---------- */
   function runLookup(){
     var text = $("q").value.trim();
-    if (!text) { $("status").textContent = "Type an item first."; $("q").focus(); return; }
+    if (!text) { $("status").textContent = "Type an item first."; $("q").focus(); pokeRun++; $("pokeBox").classList.add("hidden"); $("linksBox").classList.add("hidden"); return; }
     $("status").textContent = "";
     renderLinks(cat, text);
     if (cat === "pokemon") { pokemonLookup(text); } else { pokeRun++; $("pokeBox").classList.add("hidden"); }
@@ -421,6 +421,9 @@ footer{margin-top:22px;text-align:center;font-family:var(--sans);font-size:12.5p
   /* ---------- Grade it? calculator ---------- */
   $("calcBtn").addEventListener("click", function(){
     var raw = num("rawVal"), fee = num("fee"), ship = num("ship"), sellPct = num("sellFee");
+    var negBad = ["rawVal", "fee", "ship", "sellFee"].some(function(id){ var v = parseFloat($(id).value); return !isNaN(v) && v < 0; }) ||
+      Array.prototype.some.call(document.querySelectorAll(".g-val, .g-prob"), function(e){ var v = parseFloat(e.value); return !isNaN(v) && v < 0; });
+    if (negBad) { $("calcOut").classList.remove("hidden"); $("calcOut").textContent = "Please use 0 or higher for values, fees, and chances."; return; }
     var names = document.querySelectorAll(".g-name"), vals = document.querySelectorAll(".g-val"), probs = document.querySelectorAll(".g-prob");
     var rows = [], pSum = 0, filled = 0;
     for (var i = 0; i < vals.length; i++) {

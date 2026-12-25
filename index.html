@@ -301,6 +301,8 @@ table.egg-cmp{background:transparent;font-size:11.5px}table.egg-cmp td,table.egg
 .egg-role ul{margin:3px 0 0;padding-left:16px}
 .egg-role li{margin:1px 0}
 .egg-ars-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px;font-family:var(--sans)}
+table.egg-ars-table{background:transparent}
+table.egg-ars-table tr:nth-child(odd) td,table.egg-ars-table tr:nth-child(odd) th{background:rgba(255,255,255,.035)}
 .egg-ars-table th,.egg-ars-table td{padding:3px 4px;border-bottom:1px solid rgba(230,205,134,.18);text-align:left;color:var(--cream);background:transparent}
 .egg-src{font-family:var(--sans);font-size:10.5px;color:rgba(247,241,227,.6);margin:4px 0 0;line-height:1.4;overflow-wrap:anywhere}
 .egg-src a{color:#9fe3ff}
@@ -626,7 +628,19 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
  .card .message p{margin-bottom:4px}
 }
 /* smallfix: keep the arsenal results table inside the simulator panel on narrow phones, and let long Minecraft strings wrap so the page fits 320px */
-@media (max-width:400px){#eggArsResult{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.egg-ars-table{font-size:10.5px}.egg-ars-table th,.egg-ars-table td{padding:3px 2px;overflow-wrap:anywhere}}
+@media (max-width:400px){#eggArsResult{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}.egg-ars-table{font-size:10.5px}.egg-ars-table th,.egg-ars-table td{padding:3px 2px;overflow-wrap:break-word}
+/* arsenal results on the smallest phones: one block per ball so numbers never break mid-digit and nothing is cut off */
+@media (max-width:360px){
+ #eggArsResult .egg-ars-table,#eggArsResult .egg-ars-table tbody,#eggArsResult .egg-ars-table tr,#eggArsResult .egg-ars-table td{display:block;width:auto}
+ #eggArsResult .egg-ars-table tr:first-child{display:none}
+ #eggArsResult .egg-ars-table tr{padding:5px 2px;border-bottom:1px solid rgba(230,205,134,.18)}
+ #eggArsResult .egg-ars-table td{border-bottom:0;padding:1px 2px}
+ #eggArsResult .egg-ars-table td:nth-child(2){font-weight:600}
+ #eggArsResult .egg-ars-table td:nth-child(n+3){display:inline-block;white-space:nowrap;margin-right:10px}
+ #eggArsResult .egg-ars-table td:nth-child(3):before{content:"Breakpoint: ";opacity:.7}
+ #eggArsResult .egg-ars-table td:nth-child(4):before{content:"Entry: ";opacity:.7}
+ #eggArsResult .egg-ars-table td:nth-child(5):before{content:"Angle: ";opacity:.7}
+}}
 @media (max-width:360px){#beyondBlocks{overflow-wrap:anywhere}}
 
 /* How to use panel (inside the simulator) */
@@ -3044,6 +3058,9 @@ function spTips(r){
       star.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); unlock(); } });
     }
     var buf = "";
+    /* Konami code opens the Easter egg on a computer (restored: dropped in the physics rebuild) */
+    var KONAMI = ["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"];
+    var kIdx = 0;
     window.addEventListener("keydown", function(e){
       if (!modal.hidden){
         if (e.key === "Escape") closeEgg();
@@ -3056,6 +3073,12 @@ function spTips(r){
         buf = (buf + e.key).slice(-3);
         if (buf === "300"){ buf = ""; unlock(); }
       }
+      var t = e.target;
+      var typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+      if (typing) return;
+      var k = (e.key || "").toLowerCase();
+      if (k === KONAMI[kIdx]){ kIdx++; if (kIdx === KONAMI.length){ kIdx = 0; unlock(); } }
+      else { kIdx = (k === KONAMI[0]) ? 1 : 0; }
     });
     closeBtn.addEventListener("click", closeEgg);
     modal.addEventListener("click", function(e){ if (e.target === modal) closeEgg(); });
@@ -3689,7 +3712,7 @@ function spTips(r){
           liveCtx = ctx; liveMaster = master; liveNoise = noiseBuf;
           ctx.__sndMaster = master;
         }
-        if (ctx.state === "suspended" || ctx.state === "interrupted"){ try { ctx.resume(); } catch (e) {} }
+        if (ctx.state === "suspended" || ctx.state === "interrupted"){ try { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function(){}); } catch (e) {} }
         return ctx;
       }
       function noiseSrc(c, rate){
