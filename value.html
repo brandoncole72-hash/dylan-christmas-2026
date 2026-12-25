@@ -257,10 +257,11 @@ footer{margin-top:22px;text-align:center;font-family:var(--sans);font-size:12.5p
   function parsePokemon(text){
     var t = text.trim().replace(/\s+/g, " ");
     var num = null;
-    var m = t.match(/(?:^|\s)#?([A-Za-z]{0,4}\d+[A-Za-z]?)(?:\s*\/\s*[A-Za-z]{0,4}\d+)?(?=\s|$)/);
-    if (m) { num = m[1].replace(/^0+(?=\d)/, ""); t = (t.slice(0, m.index) + " " + t.slice(m.index + m[0].length)).trim(); }
+    var total = null;
+    var m = t.match(/(?:^|\s)#?([A-Za-z]{0,4}\d+[A-Za-z]?)(?:\s*\/\s*([A-Za-z]{0,4}\d+))?(?=\s|$)/);
+    if (m) { num = m[1].replace(/^0+(?=\d)/, ""); if (m[2]) total = m[2].replace(/^0+(?=\d)/, ""); t = (t.slice(0, m.index) + " " + t.slice(m.index + m[0].length)).trim(); }
     t = t.replace(/\bpok[eé]mon\b/ig, "").replace(/\s+/g, " ").trim();
-    return { name: t, number: num, rest: t };
+    return { name: t, number: num, total: total };
   }
   function norm(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function pokemonLookup(text){
@@ -306,6 +307,7 @@ footer{margin-top:22px;text-align:center;font-family:var(--sans);font-size:12.5p
   }
   function variantLabel(v){ return v.replace(/-/g, " ").replace(/\b\w/g, function(ch){ return ch.toUpperCase(); }); }
   function dateLabel(s){ if (!s) return ""; var d = new Date(s); if (isNaN(d)) return String(s).slice(0, 10); return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); }
+  function setTotal(c){ var cc = c.set && c.set.cardCount; return cc ? String(cc.official || cc.total || "") : ""; }
   function renderCard(c){
     var el = document.createElement("div"); el.className = "res";
     if (c.image) {
@@ -351,9 +353,13 @@ footer{margin-top:22px;text-align:center;font-family:var(--sans);font-size:12.5p
     var slice = pokeMatches.slice(pokeShown, pokeShown + PAGE);
     Promise.all(slice.map(function(m){ return fetchJson(TCGDEX + "/cards/" + encodeURIComponent(m.id)).catch(function(){ return fetchJson(TCGDEX + "/cards/" + encodeURIComponent(m.id)).catch(function(){ return { id: m.id, name: m.name, localId: m.localId, image: m.image }; }); }); })).then(function(cards){
       if (run !== pokeRun) return;
+      if (p.total) {
+        var tm = cards.filter(function(c){ return setTotal(c).replace(/^0+(?=\d)/, "") === p.total; });
+        if (tm.length) cards = tm.concat(cards.filter(function(c){ return tm.indexOf(c) === -1; }));
+      }
       cards.forEach(function(c){ $("pokeResults").appendChild(renderCard(c)); });
       pokeShown += slice.length;
-      $("pokeNote").textContent = "Showing " + pokeShown + " of " + pokeMatches.length + " matches for \"" + p.name + "\"" + (p.number ? ", number " + p.number + " first" : "") + ". Source: TCGdex, which reports TCGplayer market prices (USD) and Cardmarket trend prices (EUR). Market prices are for ungraded copies and are approximate.";
+      $("pokeNote").textContent = "Showing " + pokeShown + " of " + pokeMatches.length + " matches for \"" + p.name + "\"" + (p.number ? ", number " + p.number + (p.total ? "/" + p.total : "") + " first" : "") + ". Source: TCGdex, which reports TCGplayer market prices (USD) and Cardmarket trend prices (EUR). Market prices are for ungraded copies and are approximate.";
       $("moreBtn").classList.toggle("hidden", pokeShown >= pokeMatches.length);
     });
   }
