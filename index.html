@@ -647,6 +647,19 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
 .egg-perfect{display:block;width:100%;margin-top:8px;border-radius:999px;border:1px solid rgba(230,205,134,.75);background:rgba(230,205,134,.12);color:var(--gold2);font-family:var(--sans);font-weight:700;font-size:13.5px;padding:10px 12px;min-height:44px;cursor:pointer}
 .egg-perfect:hover{background:rgba(230,205,134,.22)}
 .egg-perfect:disabled{opacity:.55;cursor:default}
+
+/* Sound: mute button and silent-mode hint in the simulator header */
+.egg-bar{align-items:center;gap:8px}
+.egg-sound{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.egg-mute{display:inline-flex;align-items:center;justify-content:center;width:40px;height:36px;border-radius:999px;border:1px solid rgba(230,205,134,.6);background:rgba(7,26,19,.6);color:var(--cream);cursor:pointer;padding:0;flex:none}
+.egg-mute:hover{background:rgba(230,205,134,.12)}
+.egg-mute .egg-mute-off{display:none}
+.egg-mute[aria-pressed="true"] .egg-mute-on{display:none}
+.egg-mute[aria-pressed="true"] .egg-mute-off{display:inline}
+.egg-mute[aria-pressed="true"]{color:rgba(247,241,227,.55)}
+.egg-sound-hint{font-family:var(--sans);font-size:10.5px;line-height:1.2;color:rgba(247,241,227,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (pointer:coarse){.egg-mute{min-height:44px;min-width:44px}}
+@media (max-width:340px){.egg-sound-hint{font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -886,7 +899,7 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
 <canvas class="egg-fx" id="eggFx" aria-hidden="true"></canvas>
 <div class="egg-modal" id="eggModal" role="dialog" aria-modal="true" aria-labelledby="eggTitle" hidden>
   <div class="egg-panel">
-    <div class="egg-bar"><button class="egg-close" id="eggClose" type="button" aria-label="Close the simulator">Close &#x2715;</button></div>
+    <div class="egg-bar"><span class="egg-sound"><button class="egg-mute" id="eggMute" type="button" aria-label="Mute simulator sound" aria-pressed="false" title="Sound on/off"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><g class="egg-mute-on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></g><g class="egg-mute-off" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M16.5 9.5l5 5"/><path d="M21.5 9.5l-5 5"/></g></svg></button><span class="egg-sound-hint" aria-hidden="true">No sound? Turn off silent mode.</span></span><button class="egg-close" id="eggClose" type="button" aria-label="Close the simulator">Close &#x2715;</button></div>
     <h2 id="eggTitle">USBC Nationals Lane Simulator</h2>
     <p class="egg-sub">South Point Bowling Plaza &middot; Brunswick Pro Anvilane &amp; rigid-sphere physics &middot; Dad's Easter egg.</p>
     <details class="egg-howto" id="eggHowTo">
@@ -900,6 +913,7 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
         <li><b>Teach me the line:</b> check <b>Teach me the line</b>, then pick your desired breakpoint with the sliders, or tap the lane on a phone (click it on a computer). Tap the approach to set your stance board. Press <b>Find my line</b> to see where to stand, the laydown, which arrow to cross, and the launch angle. Then press <b>Throw it</b>.</li>
         <li><b>Compare:</b> <b>Compare mode</b> draws a second ball or layout on the same lane, and in Teach mode <b>Compare patterns</b> draws the same shot on a second pattern. <b>Simulate this arsenal</b> throws your line with each recommended ball.</li>
         <li><b>Topography:</b> use the <b>Cross-lane tilt</b> slider and <b>Cross-lane shape</b> (flat, center crown or center depression) to see how a lane slope moves your line.</li>
+        <li><b>Sound:</b> you hear the ball rumble down the lane and crash into the pins. Tap the <b>speaker button</b> next to <b>Close</b> to mute or unmute; the simulator remembers your choice. If there is no sound on an iPhone or iPad, turn off silent mode.</li>
         <li><b>Close:</b> press <b>Close</b> at the top of the panel, or <b>Esc</b> on a computer.</li>
       </ul>
       <p class="egg-howto-note">Reactions are physics-based estimates; real lanes vary with transition, humidity and your release.</p>
@@ -2494,6 +2508,7 @@ function spTips(r){
       ball = { sim: sim, outcome: outcome, t: 0 };
       result = { sim: sim, outcome: outcome };
       phase = "roll";
+      snd.throwStart(sim, isLH());
       throwBtn.disabled = true; perfectBtn.disabled = true;
       stats.throws++;
       statusEl.textContent = "Rolling\u2026";
@@ -2541,6 +2556,10 @@ function spTips(r){
 
     function finishRoll(){
       var o = ball.outcome;
+      var extra = [];
+      if (compareToggle.checked && previewB) extra.push({ sim: previewB });
+      if (patCmpSim) extra.push({ sim: patCmpSim });
+      snd.impact(ball, isLH(), extra);
       knockPins(o, ball.sim.entry);
       stats.pins += o.pins;
       if (o.strike){ stats.strikes++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); fireworks(); }
@@ -2554,6 +2573,7 @@ function spTips(r){
 
     function nextFrame(){
       if (phase !== "done") return;
+      snd.stopAll();
       resetPins(); ball = null; phase = "aim";
       throwBtn.textContent = "Throw! (or press Space)";
       statusEl.textContent = "Set your line, then time the release.";
@@ -2965,6 +2985,7 @@ function spTips(r){
           var rollSecs = reduce ? 0.6 : spClamp(ball.sim.elapsedSec || (2.9 * 17 / (+speedIn.value)), 2.3, 3.5);
           ball.t += dt / rollSecs;
           spin += dt * (+rpmIn.value) / 60 * Math.PI * 2 * 0.14;
+          snd.frame(ball);
           if (ball.t >= 1){ ball.t = 1; finishRoll(); }
         }
         drawLane();
@@ -2977,6 +2998,7 @@ function spTips(r){
     var lastFocus = null;
     var unlocked = false;
     function unlock(){
+      snd.unlock();
       fireworks();
       if (!modal.hidden) return;
       lastFocus = document.activeElement;
@@ -2989,6 +3011,7 @@ function spTips(r){
       unlocked = true;
     }
     function closeEgg(){
+      snd.stopAll();
       modal.hidden = true;
       document.body.style.overflow = "";
       if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -3333,6 +3356,7 @@ function spTips(r){
       $("eggArsResult").innerHTML = t;
       $("eggArsClear").hidden = false;
       teachReadout();
+      if (phase !== "roll") snd.sequence(arsenalSims, isLH(), 150);
     }
 
     /* ---------- drawing helpers ---------- */
@@ -3572,7 +3596,7 @@ function spTips(r){
     ["eggTopoTilt", "eggTopoAmt"].forEach(function(id){ $(id).addEventListener("input", function(){ renderTopoNote(); if (phase === "done") nextFrame(); refreshPreview(); }); });
     $("eggTopoShape").addEventListener("change", function(){ renderTopoNote(); if (phase === "done") nextFrame(); refreshPreview(); });
     $("eggArsSim").addEventListener("click", simulateArsenal);
-    $("eggArsClear").addEventListener("click", function(){ arsenalSims = null; $("eggArsResult").innerHTML = ""; this.hidden = true; teachReadout(); });
+    $("eggArsClear").addEventListener("click", function(){ snd.stopAll(); arsenalSims = null; $("eggArsResult").innerHTML = ""; this.hidden = true; teachReadout(); });
 
     // manual line changes clear the solved launch angle
     [boardIn, targetIn, bpUse, bpBoardIn, bpDistIn].forEach(function(el){
@@ -3617,6 +3641,351 @@ function spTips(r){
     renderArsenal();
     refreshPreview();
 
+
+    /* ===== Simulator sound (Web Audio, synthesized; no audio files) ===== */
+    var snd = (function(){
+      var KEY = "dylanSimSoundMuted";
+      var muted = false;
+      try { muted = localStorage.getItem(KEY) === "1"; } catch (e) {}
+      var ctx = null, liveCtx = null, master = null, liveMaster = null, liveNoise = null, comp = null, noiseBuf = null, roll = null, pending = [], seqTimers = [];
+      var log = [];
+      function now(){ return ctx ? ctx.currentTime : 0; }
+      function note(ev){ log.push(ev); if (log.length > 60) log.shift(); }
+      function ensure(){
+        if (!ctx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          try { ctx = new AC(); } catch (e) { ctx = null; return null; }
+          comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 6;
+          comp.attack.value = 0.003; comp.release.value = 0.18;
+          master = ctx.createGain();
+          master.gain.value = muted ? 0 : 0.8;
+          master.connect(comp); comp.connect(ctx.destination);
+          var len = Math.floor(ctx.sampleRate * 2.5);
+          noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var d = noiseBuf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          liveCtx = ctx; liveMaster = master; liveNoise = noiseBuf;
+          ctx.__sndMaster = master;
+        }
+        if (ctx.state === "suspended" || ctx.state === "interrupted"){ try { ctx.resume(); } catch (e) {} }
+        return ctx;
+      }
+      function noiseSrc(c, rate){
+        var s = c.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+        s.playbackRate.value = rate || 1;
+        return s;
+      }
+      function panNode(c, v){
+        if (c.createStereoPanner){ var p = c.createStereoPanner(); p.pan.value = v || 0; return p; }
+        return c.createGain();
+      }
+      function setPan(p, v, t){ if (p && p.pan) p.pan.setTargetAtTime(v, t, 0.05); }
+      function env(g, t, peak, attack, decay){
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+      }
+
+      /* --- ball roll --- */
+      function startRoll(c, sim, t0, dur, lh, level){
+        level = level == null ? 1 : level;
+        var out = c.createGain(); out.gain.value = 0;
+        var pan = panNode(c, 0);
+        out.connect(pan); pan.connect(master);
+        // low rumble from brown-ish noise
+        var n1 = noiseSrc(c, 1);
+        var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260; lp.Q.value = 0.9;
+        var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 45;
+        var g1 = c.createGain(); g1.gain.value = 1.6;
+        n1.connect(hp); hp.connect(lp); lp.connect(g1); g1.connect(out);
+        // board texture: mid band, grows from skid to hook to roll
+        var n2 = noiseSrc(c, 1.0);
+        var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 0.8;
+        var g2 = c.createGain(); g2.gain.value = 0.05;
+        n2.connect(bp); bp.connect(g2); g2.connect(out);
+        // low body tone with subtle wobble
+        var osc = c.createOscillator(); osc.type = "sine"; osc.frequency.value = 62;
+        var og = c.createGain(); og.gain.value = 0.22;
+        osc.connect(og); og.connect(out);
+        var lfo = c.createOscillator(); lfo.type = "sine"; lfo.frequency.value = 5.5;
+        var lfoG = c.createGain(); lfoG.gain.value = 3.0;
+        lfo.connect(lfoG); lfoG.connect(osc.frequency);
+        var lfo2 = c.createOscillator(); lfo2.type = "sine"; lfo2.frequency.value = 9.3;
+        var lfo2G = c.createGain(); lfo2G.gain.value = 0.12;
+        lfo2.connect(lfo2G); lfo2G.connect(g1.gain);
+        [n1, n2, osc, lfo, lfo2].forEach(function(s){ s.start(t0); });
+        out.gain.setValueAtTime(0.0001, t0);
+        out.gain.exponentialRampToValueAtTime(0.32 * level, t0 + 0.05);
+        var r = { c: c, sim: sim, t0: t0, dur: dur, lh: lh, level: level, out: out, pan: pan, lp: lp, bp: bp, g2: g2, og: og, osc: osc, lfo: lfo, srcs: [n1, n2, osc, lfo, lfo2], stopped: false };
+        laydown(c, t0 + Math.min(0.12, dur * 0.04), level);
+        updateRoll(r, 0);
+        return r;
+      }
+      function boardOf(sim, ft){
+        var idx = Math.min(sim.pts.length - 1, Math.max(0, Math.round(ft / 0.25)));
+        return sim.pts[idx][1];
+      }
+      function updateRoll(r, prog){
+        if (!r || r.stopped) return;
+        var c = r.c, t = c.currentTime, sim = r.sim;
+        prog = spClamp(prog, 0, 1);
+        var ft = prog * 60;
+        var v0 = sim.speedAtPins ? (sim.speedAtPins + 2.2) : 17;
+        var vEnd = sim.speedAtPins || 15;
+        var v = v0 + (vEnd - v0) * prog;            // mph, slowing down the lane
+        var sf = spClamp(v / 17, 0.7, 1.3);
+        var hs = sim.hookStart || 40, rs = sim.rollStart || 60;
+        var hook = spClamp((ft - hs) / 6, 0, 1), rollp = spClamp((ft - rs) / 5, 0, 1);
+        r.lp.frequency.setTargetAtTime((230 + 120 * hook + 90 * rollp) * sf, t, 0.08);
+        r.bp.frequency.setTargetAtTime(700 + 500 * hook + 700 * rollp, t, 0.08);
+        r.g2.gain.setTargetAtTime(0.04 + 0.16 * hook + 0.22 * rollp, t, 0.08);
+        r.osc.frequency.setTargetAtTime((52 + 14 * sf) * (1 + 0.06 * rollp), t, 0.08);
+        r.og.gain.setTargetAtTime(0.2 + 0.1 * rollp, t, 0.08);
+        r.lfo.frequency.setTargetAtTime(4.5 + 4 * hook + 5 * rollp * sf, t, 0.1);
+        var lvl = (0.34 * sf) * (1 - 0.12 * prog) * r.level;
+        if (sim.guttered && (boardOf(sim, ft) <= 0.6 || boardOf(sim, ft) >= 39.4)) lvl *= 0.8;
+        r.out.gain.setTargetAtTime(lvl, t, 0.06);
+        var b = boardOf(sim, ft);
+        var px = r.lh ? (b - 20) / 19.5 : (20 - b) / 19.5;   // screen left/right
+        setPan(r.pan, spClamp(px * 0.35, -0.4, 0.4), t);
+      }
+      function stopRoll(r, fade){
+        if (!r || r.stopped) return;
+        r.stopped = true;
+        var t = r.c.currentTime; fade = fade || 0.08;
+        try {
+          r.out.gain.cancelScheduledValues(t);
+          r.out.gain.setTargetAtTime(0.0001, t, fade / 3);
+          r.srcs.forEach(function(s){ s.stop(t + fade + 0.05); });
+        } catch (e) {}
+      }
+      function laydown(c, t, level){
+        var o = c.createOscillator(); o.type = "sine";
+        o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(58, t + 0.12);
+        var g = c.createGain(); env(g, t, 0.5 * level, 0.006, 0.16);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+        var n = noiseSrc(c, 1);
+        var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+        var ng = c.createGain(); env(ng, t, 0.35 * level, 0.004, 0.07);
+        n.connect(lp); lp.connect(ng); ng.connect(master); n.start(t); n.stop(t + 0.1);
+      }
+
+      /* --- pins --- */
+      function clack(c, dest, t, freq, peak, decay, q){
+        var n = noiseSrc(c, 0.9 + Math.random() * 0.2);
+        var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q || 7;
+        var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 600;
+        var g = c.createGain(); env(g, t, peak, 0.0015, decay);
+        n.connect(hp); hp.connect(bp); bp.connect(g); g.connect(dest);
+        n.start(t); n.stop(t + decay + 0.05);
+        // woody body of the pin
+        var o = c.createOscillator(); o.type = "triangle";
+        o.frequency.setValueAtTime(freq * 0.5, t); o.frequency.exponentialRampToValueAtTime(freq * 0.38, t + decay);
+        var og = c.createGain(); env(og, t, peak * 0.35, 0.002, decay * 0.8);
+        o.connect(og); og.connect(dest); o.start(t); o.stop(t + decay + 0.05);
+      }
+      function pinHit(c, outcome, sim, t0, lh, level){
+        level = level == null ? 1 : level;
+        var pins = outcome.pins || 0;
+        var spd = spClamp((sim.speedAtPins || 15) / 15, 0.75, 1.25);
+        var entry = sim.entry || 17.5;
+        var px = lh ? (entry - 20) / 19.5 : (20 - entry) / 19.5;
+        var pan = panNode(c, spClamp(px * 0.3, -0.35, 0.35));
+        pan.connect(master);
+        if (outcome.key === "gutter" || pins === 0){
+          // soft thump into the pit / back curtain, no crash
+          var o = c.createOscillator(); o.type = "sine";
+          o.frequency.setValueAtTime(95, t0); o.frequency.exponentialRampToValueAtTime(48, t0 + 0.22);
+          var g = c.createGain(); env(g, t0, 0.55 * level, 0.008, 0.3);
+          o.connect(g); g.connect(pan); o.start(t0); o.stop(t0 + 0.4);
+          var n = noiseSrc(c, 1);
+          var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 300;
+          var ng = c.createGain(); env(ng, t0, 0.3 * level, 0.006, 0.18);
+          n.connect(lp); lp.connect(ng); ng.connect(pan); n.start(t0); n.stop(t0 + 0.25);
+          note({ type: "pit", key: outcome.key, pins: 0 });
+          return;
+        }
+        var strike = !!outcome.strike;
+        var k = pins / 10;
+        var amp = (0.35 + 0.65 * k) * spd * level * (strike ? 1.15 : 1);
+        // ball-into-pins impact: low thud
+        var bo = c.createOscillator(); bo.type = "sine";
+        bo.frequency.setValueAtTime(150, t0); bo.frequency.exponentialRampToValueAtTime(62, t0 + 0.14);
+        var bg = c.createGain(); env(bg, t0, 0.55 * amp, 0.003, 0.2);
+        bo.connect(bg); bg.connect(pan); bo.start(t0); bo.stop(t0 + 0.3);
+        var bn = noiseSrc(c, 1);
+        var blp = c.createBiquadFilter(); blp.type = "lowpass"; blp.frequency.value = 700;
+        var bng = c.createGain(); env(bng, t0, 0.5 * amp, 0.002, 0.09);
+        bn.connect(blp); blp.connect(bng); bng.connect(pan); bn.start(t0); bn.stop(t0 + 0.15);
+        // bright crack of the ball meeting the pins
+        var cn = noiseSrc(c, 1);
+        var chp = c.createBiquadFilter(); chp.type = "highpass"; chp.frequency.value = 1800;
+        var cbp = c.createBiquadFilter(); cbp.type = "bandpass"; cbp.frequency.value = 2600; cbp.Q.value = 0.9;
+        var cg = c.createGain(); env(cg, t0, 0.9 * amp, 0.001, 0.045);
+        cn.connect(chp); chp.connect(cbp); cbp.connect(cg); cg.connect(pan); cn.start(t0); cn.stop(t0 + 0.08);
+        // initial clacks: one per pin-ish, layered
+        var first = Math.max(2, Math.round(pins * (strike ? 0.7 : 0.6)));
+        for (var i = 0; i < first; i++){
+          var tt = t0 + 0.004 + Math.random() * (strike ? 0.07 : 0.05);
+          var f = 1000 + Math.random() * 2000;
+          clack(c, pan, tt, f, amp * (0.9 + Math.random() * 0.8), 0.06 + Math.random() * 0.07, 4 + Math.random() * 4);
+        }
+        // secondary clatter: pins hitting each other, the deck and the kickbacks
+        var tail = strike ? 1.25 : (0.35 + 0.55 * k);
+        var count = strike ? 22 : Math.max(1, Math.round(pins * 1.1));
+        for (var j = 0; j < count; j++){
+          var u = Math.random();
+          var tj = t0 + 0.08 + Math.pow(u, 1.3) * tail;
+          var fade = 1 - (tj - t0) / (tail + 0.2);
+          var fj = 1200 + Math.random() * 1900;
+          clack(c, pan, tj, fj, amp * (0.35 + 0.6 * Math.random()) * Math.max(0.3, fade), 0.04 + Math.random() * 0.06, 5 + Math.random() * 5);
+        }
+        if (strike){
+          // deck rumble rolling off
+          var rn = noiseSrc(c, 1);
+          var rlp = c.createBiquadFilter(); rlp.type = "lowpass"; rlp.frequency.value = 380;
+          var rg = c.createGain();
+          rg.gain.setValueAtTime(0.0001, t0 + 0.05);
+          rg.gain.exponentialRampToValueAtTime(0.3 * level, t0 + 0.15);
+          rg.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.3);
+          rn.connect(rlp); rlp.connect(rg); rg.connect(pan); rn.start(t0 + 0.05); rn.stop(t0 + 1.4);
+        }
+        note({ type: strike ? "strike" : "pins", key: outcome.key, pins: pins });
+      }
+
+      function clearSeq(){ seqTimers.forEach(function(id){ clearTimeout(id); }); seqTimers = []; }
+      function stopAll(){ stopRoll(roll, 0.05); roll = null; clearSeq(); }
+
+      function rollSecsFor(sim){ return reduce ? 0.6 : spClamp(sim.elapsedSec || 2.9, 2.3, 3.5); }
+
+      return {
+        unlock: function(){ ensure(); },
+        isMuted: function(){ return muted; },
+        setMuted: function(m){
+          muted = !!m;
+          try { localStorage.setItem(KEY, muted ? "1" : "0"); } catch (e) {}
+          if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, ctx.currentTime, 0.02);
+          if (muted) clearSeq();
+        },
+        throwStart: function(sim, lh){
+          stopAll();
+          if (!ensure() || muted) return;
+          var dur = rollSecsFor(sim);
+          roll = startRoll(ctx, sim, ctx.currentTime + 0.01, dur, lh, 1);
+          roll.dur = dur;
+          note({ type: "roll", guttered: !!sim.guttered });
+        },
+        frame: function(ball){ if (roll && ball) updateRoll(roll, ball.t); },
+        impact: function(ball, lh, after){
+          stopRoll(roll, 0.06); roll = null;
+          if (!ctx || muted) { if (after) after.forEach(function(){}); return; }
+          pinHit(ctx, ball.outcome, ball.sim, ctx.currentTime + 0.005, lh, 1);
+          if (after && after.length) this.sequence(after, lh, 700);
+        },
+        /* multi-ball runs: short, quieter rolls with their crashes, one after another */
+        sequence: function(list, lh, delay){
+          if (!ensure() || muted || !list || !list.length) return;
+          clearSeq();
+          var step = 1500;
+          list.forEach(function(item, i){
+            var id = setTimeout(function(){
+              if (muted || !ctx) return;
+              var sim = item.sim, o = spOutcome(sim);
+              var dur = 0.95;
+              var r = startRoll(ctx, sim, ctx.currentTime + 0.01, dur, lh, 0.55);
+              note({ type: "seqRoll", i: i });
+              var id2 = setTimeout(function(){
+                stopRoll(r, 0.05);
+                if (!muted && ctx) pinHit(ctx, o, sim, ctx.currentTime + 0.005, lh, 0.6);
+              }, dur * 1000);
+              seqTimers.push(id2);
+            }, (delay || 0) + i * step);
+            seqTimers.push(id);
+          });
+        },
+        stopAll: stopAll,
+        debug: function(){
+          var lvl = null;
+          if (master){
+            // read via a temporary analyser would add nodes; use compressor reduction instead
+            lvl = comp ? comp.reduction : null;
+          }
+          return { hasCtx: !!ctx, state: ctx ? ctx.state : "none", muted: muted, master: master ? master.gain.value : null, reduction: lvl, log: log.slice() };
+        },
+        renderStrike: function(sim, outcome, lh, secs){
+          // offline render of one throw (roll + impact) for QA
+          var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          var sr = 44100, oc = new OC(2, Math.floor(sr * (secs || 4.6)), sr);
+          var save = { ctx: ctx, master: master, noiseBuf: noiseBuf };
+          ctx = oc;
+          comp = oc.createDynamicsCompressor();
+          comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.18;
+          master = oc.createGain(); master.gain.value = 0.8;
+          master.connect(comp); comp.connect(oc.destination);
+          var len = Math.floor(sr * 2.5);
+          noiseBuf = oc.createBuffer(1, len, sr);
+          var d = noiseBuf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          var dur = rollSecsFor(sim);
+          var r = startRoll(oc, sim, 0.05, dur, lh, 1);
+          // schedule parameter automation along the roll
+          for (var k = 0; k <= 40; k++){
+            var p = k / 40;
+            (function(p){
+              var saveT = null;
+            })(p);
+          }
+          // OfflineAudioContext currentTime is 0 until rendering; drive automation with explicit times
+          scheduleRollOffline(r, dur);
+          var tEnd = 0.05 + dur;
+          r.out.gain.setTargetAtTime(0.0001, tEnd, 0.02);
+          r.srcs.forEach(function(s){ s.stop(tEnd + 0.12); });
+          pinHit(oc, outcome, sim, tEnd + 0.005, lh, 1);
+          return oc.startRendering().then(function(buf){
+            ctx = liveCtx; master = liveMaster; noiseBuf = liveNoise;
+            return buf;
+          });
+        }
+      };
+      function scheduleRollOffline(r, dur){
+        var sim = r.sim;
+        for (var k = 0; k <= 60; k++){
+          var p = k / 60, t = 0.05 + p * dur, ft = p * 60;
+          var v0 = (sim.speedAtPins || 15) + 2.2, vEnd = sim.speedAtPins || 15;
+          var v = v0 + (vEnd - v0) * p, sf = spClamp(v / 17, 0.7, 1.3);
+          var hs = sim.hookStart || 40, rs = sim.rollStart || 60;
+          var hook = spClamp((ft - hs) / 6, 0, 1), rollp = spClamp((ft - rs) / 5, 0, 1);
+          r.lp.frequency.setValueAtTime((230 + 120 * hook + 90 * rollp) * sf, t);
+          r.bp.frequency.setValueAtTime(700 + 500 * hook + 700 * rollp, t);
+          r.g2.gain.setValueAtTime(0.04 + 0.16 * hook + 0.22 * rollp, t);
+          r.osc.frequency.setValueAtTime((52 + 14 * sf) * (1 + 0.06 * rollp), t);
+          r.og.gain.setValueAtTime(0.2 + 0.1 * rollp, t);
+          r.lfo.frequency.setValueAtTime(4.5 + 4 * hook + 5 * rollp * sf, t);
+          var lvl = (0.34 * sf) * (1 - 0.12 * p) * r.level;
+          if (k > 0) r.out.gain.setValueAtTime(lvl, t);
+          var b = boardOf(sim, ft);
+          var px = r.lh ? (b - 20) / 19.5 : (20 - b) / 19.5;
+          if (r.pan.pan) r.pan.pan.setValueAtTime(spClamp(px * 0.35, -0.4, 0.4), t);
+        }
+      }
+    })();
+
+    var muteBtn = document.getElementById("eggMute");
+    function renderMute(){
+      var m = snd.isMuted();
+      muteBtn.setAttribute("aria-pressed", m ? "true" : "false");
+      muteBtn.setAttribute("aria-label", m ? "Unmute simulator sound" : "Mute simulator sound");
+    }
+    if (muteBtn){
+      renderMute();
+      muteBtn.addEventListener("click", function(){ snd.unlock(); snd.setMuted(!snd.isMuted()); renderMute(); });
+    }
+    ["pointerdown", "touchend", "keydown"].forEach(function(ev){
+      modal.addEventListener(ev, function(){ snd.unlock(); }, { passive: true, capture: true });
+    });
+
     window.__egg = { unlock: unlock, close: closeEgg, refresh: refreshPreview, state: function(){
       var r = ball ? ball.sim : preview;
       return {
@@ -3633,6 +4002,9 @@ function spTips(r){
         } : null,
         outcome: result ? result.outcome.label : null, ballT: ball ? ball.t : null
       };
+    }, sound: snd.debug, renderStrike: function(secs){
+      var sim = spSimulate(inputs(0));
+      return snd.renderStrike(sim, spOutcome(sim), isLH(), secs);
     } };
   })();
 
