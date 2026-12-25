@@ -642,6 +642,11 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
 .egg-howto li{margin:0 0 6px}
 .egg-howto li b{color:var(--gold2)}
 .egg-howto-note{margin:0;padding:0 12px 10px;font-size:11.5px;color:rgba(247,241,227,.72)}
+.egg-meterctl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-family:var(--sans);font-size:12px;color:rgba(247,241,227,.82)}
+.egg-meterctl select{border-radius:999px;border:1px solid rgba(230,205,134,.5);background:#0a2419;color:var(--cream);font-family:var(--sans);font-size:12px;padding:5px 10px;min-height:32px;max-width:70%}
+.egg-perfect{display:block;width:100%;margin-top:8px;border-radius:999px;border:1px solid rgba(230,205,134,.75);background:rgba(230,205,134,.12);color:var(--gold2);font-family:var(--sans);font-weight:700;font-size:13.5px;padding:10px 12px;min-height:44px;cursor:pointer}
+.egg-perfect:hover{background:rgba(230,205,134,.22)}
+.egg-perfect:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -887,7 +892,8 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
     <details class="egg-howto" id="eggHowTo">
       <summary><span class="egg-howto-q" aria-hidden="true">?</span> How to use the simulator</summary>
       <ul>
-        <li><b>Throw:</b> tap or click <b>Throw!</b>, or press <b>Space</b> on a computer. The release meter times your shot: stop the needle in the gold center for a clean release, and an early or late release pulls or misses your line. After the pins fall, tap the lane or press the button for the next frame.</li>
+        <li><b>Throw:</b> tap or click <b>Throw!</b>, or press <b>Space</b> on a computer. The release meter times your shot: stop the needle in the gold center for a clean release, and an early or late release pulls or misses your line. The needle starts on <b>Slow</b>; use <b>Meter speed</b> under the meter to pick Normal or Fast. After the pins fall, tap the lane or press the button for the next frame.</li>
+        <li><b>Perfect shot:</b> press <b>&#9733; Throw a perfect shot</b> to throw right away at the exact meter center with no timing error, so you can see what the ball is supposed to do with your current setup. It works in normal mode and with a taught line from Teach mode.</li>
         <li><b>Set your line:</b> use <b>Release board</b>, <b>Target at the arrows</b>, and optionally <b>Aim directly at custom breakpoint</b>. Adjust ball speed, rev rate, axis rotation and axis tilt, or start from a <b>Bowler style</b> preset (Two-handed, stroker, tweener, cranker) and pick your handedness.</li>
         <li><b>Pick your ball:</b> search the 361 balls by name or brand, or choose <b>Custom ball</b> and enter its specs. Then set the <b>Surface grit</b> and the <b>Drilling layout system</b> (2LS or dual angle), with a layout preset or your own numbers.</li>
         <li><b>Lane:</b> choose a Nationals condition in <b>Lane pattern</b>, and turn <b>Show oil-pattern overlay</b> on or off. The lane shows the approach dots, the 7 ft dots, the arrows, and the range finders at Bd 15/25 (34&ndash;37 ft) and Bd 10/30 (40&ndash;43 ft).</li>
@@ -903,10 +909,19 @@ td.pname, .hidden-table td.cmd{text-wrap:nowrap}
         <canvas id="eggLane" width="340" height="760" aria-label="Top-down Brunswick Pro Anvilane bowling lane"></canvas>
         <div class="egg-meter" aria-hidden="true">
           <div class="zone" style="left:30%;width:40%"></div>
-          <div class="sweet" style="left:43%;width:14%"></div>
+          <div class="sweet" style="left:39%;width:22%"></div>
           <div class="needle" id="eggNeedle" style="left:50%"></div>
         </div>
+        <div class="egg-meterctl">
+          <label for="eggMeterSpeed">Meter speed</label>
+          <select id="eggMeterSpeed">
+            <option value="0.6" selected>Slow</option>
+            <option value="1.35">Normal (original speed)</option>
+            <option value="2">Fast</option>
+          </select>
+        </div>
         <button class="egg-throw" id="eggThrow" type="button">Throw! (or press Space)</button>
+        <button class="egg-perfect" id="eggPerfect" type="button">&#9733; Throw a perfect shot (exact center, no timing error)</button>
         <p class="egg-status" id="eggStatus" aria-live="polite">Set your line, then time the release.</p>
         <div class="egg-score"><span id="eggStrikes">Strikes: 0</span><span id="eggThrows">Throws: 0</span><span id="eggBest">Best streak: 0</span><span id="eggPins">Pins: 0</span></div>
         <div class="egg-legend2" id="eggTeachLegend" hidden></div>
@@ -2191,6 +2206,8 @@ function spTips(r){
 
     var stats = { strikes: 0, throws: 0, best: 0, streak: 0, pins: 0 };
     var meterT = 0, meterPos = 0.5;
+    var meterSpeedSel = $("eggMeterSpeed");
+    function meterSpeed(){ return meterSpeedSel ? (+meterSpeedSel.value || 0.6) : 0.6; }
     var phase = "aim", ball = null, preview = null, previewB = null, result = null, pins = [], spin = 0;
     var lastTs = 0;
 
@@ -2477,12 +2494,24 @@ function spTips(r){
       ball = { sim: sim, outcome: outcome, t: 0 };
       result = { sim: sim, outcome: outcome };
       phase = "roll";
-      throwBtn.disabled = true;
+      throwBtn.disabled = true; perfectBtn.disabled = true;
       stats.throws++;
       statusEl.textContent = "Rolling\u2026";
       updateScore();
     }
     throwBtn.addEventListener("click", throwBall);
+    var perfectBtn = $("eggPerfect");
+    function throwPerfect(){
+      if (modal.hidden) return;
+      if (phase === "done") nextFrame();
+      if (phase !== "aim") return;
+      var savedPos = meterPos;
+      meterPos = 0.5;
+      throwBall();
+      meterPos = savedPos;
+      if (phase === "roll") statusEl.textContent = "Perfect shot: released at the exact meter center. Rolling\u2026";
+    }
+    perfectBtn.addEventListener("click", throwPerfect);
     lane.addEventListener("pointerdown", function(){ if (phase === "done") nextFrame(); });
 
     function knockPins(outcome, entry){
@@ -2517,7 +2546,7 @@ function spTips(r){
       if (o.strike){ stats.strikes++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); fireworks(); }
       else stats.streak = 0;
       phase = "done";
-      throwBtn.disabled = false; throwBtn.textContent = "Next frame";
+      throwBtn.disabled = false; throwBtn.textContent = "Next frame"; perfectBtn.disabled = false;
       statusEl.textContent = o.label + " Tap the lane for the next frame.";
       renderReadout(ball.sim, o, true);
       updateScore();
@@ -2928,7 +2957,7 @@ function spTips(r){
       var dt = Math.min((ts - lastTs) / 1000, 0.05); lastTs = ts;
       if (!modal.hidden){
         if (phase === "aim"){
-          meterT += dt * 1.35;
+          meterT += dt * meterSpeed();
           meterPos = 0.5 + 0.5 * Math.sin(meterT * Math.PI * 2);
           needle.style.left = "calc(" + (meterPos * 100).toFixed(2) + "% - 1.5px)";
         }
